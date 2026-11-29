@@ -33,7 +33,8 @@ Pay.setup do |config|
   config.business_name = "JumpStart Pro Plus"
   config.enabled_processors = Billing.enabled? ? %i[ stripe ] : []
   config.automount_routes = false
-  # Receipts and reminder emails come in a later issue.
+  # Pay's own emails stay off: the app emails PDF receipts itself (once per
+  # charge, on charge.succeeded; see ChargeReceipt and ReceiptMailer).
   config.send_emails = false
 end
 

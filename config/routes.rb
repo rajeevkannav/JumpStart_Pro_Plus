@@ -15,10 +15,16 @@ Rails.application.routes.draw do
   resources :accounts do
     resource :switch, only: :create, module: :accounts
     # Plan and subscription of an account (owner only; 404 while billing is off).
-    resource :billing, only: :show, module: :accounts
+    resource :billing, only: :show, module: :accounts do
+      # PDF receipts of the account's successful charges (owner only).
+      resources :receipts, only: :show, format: true, constraints: { format: "pdf" }
+    end
     # Stripe Embedded Checkout for a paid plan (owner only, sudo; 404 while
     # billing is off). show is the page Stripe returns to.
     resource :checkout, only: %i[ new show ], module: :accounts
+    # One-time "Support pack" purchase with Embedded Checkout (owner only,
+    # sudo; 404 while billing is off or STRIPE_PRICE_SUPPORT_PACK is unset).
+    resource :support_pack, only: %i[ new show ], module: :accounts
     # Stripe's hosted billing portal (owner only, sudo; 404 while billing is off).
     resource :billing_portal, only: :create, module: :accounts
   end

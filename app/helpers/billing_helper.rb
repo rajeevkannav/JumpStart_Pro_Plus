@@ -44,6 +44,11 @@ module BillingHelper
     number_to_currency(charge.amount / 100.0, unit: currency_symbol(charge.currency || "usd"), precision: precision)
   end
 
+  # What a charge paid for: "Support pack", "Pro monthly subscription", ...
+  def charge_description(charge)
+    ChargeReceipt.new(charge).description
+  end
+
   # Paid, Pending, Failed, Refunded or Partially refunded.
   def charge_status(charge)
     return "Refunded" if charge.full_refund?

@@ -401,6 +401,77 @@ class StripeWebhooksTest < ActionDispatch::IntegrationTest
     assert_no_match "$555", response.body
   end
 
+  # --- Receipt emails -----------------------------------------------------
+
+  test "charge.succeeded emails the PDF receipt to the billing email" do
+    enable_stripe_webhooks
+    ActionMailer::Base.deliveries.clear
+    customer = stripe_customer_for(@acme)
+
+    deliver_stripe_event(stripe_event("charge.succeeded", stripe_charge(customer: customer, amount: 4900).merge("description" => SupportPack::NAME)))
+    assert_response :ok
+
+    mail = ActionMailer::Base.deliveries.sole
+    assert_equal [ @owner.email_address ], mail.to
+    assert_match "$49.00", mail.subject
+    assert_equal "application/pdf", mail.attachments.sole.mime_type
+    assert_match "Support pack", mail.text_part.body.to_s
+    assert_match "Visa ending in 4242", mail.text_part.body.to_s
+    assert @acme.pay_charges.sole.receipt_emailed_at
+  end
+
+  test "the receipt email is sent once per charge, however often Stripe delivers it" do
+    enable_stripe_webhooks
+    ActionMailer::Base.deliveries.clear
+    customer = stripe_customer_for(@acme)
+    charge = stripe_charge(customer: customer, created: 1.minute.ago)
+    event = stripe_event("charge.succeeded", charge, created: 1.minute.ago)
+
+    deliver_stripe_event(event)
+    deliver_stripe_event(event)
+    # A second event for the same charge (a new event id).
+    deliver_stripe_event(stripe_event("charge.succeeded", charge))
+    deliver_stripe_event(stripe_event("charge.refunded", charge.merge("amount_refunded" => 500, "refunded" => true)))
+
+    assert_equal 1, ActionMailer::Base.deliveries.size
+    assert_equal 1, @acme.pay_charges.count
+  end
+
+  test "each successful charge gets its own receipt email" do
+    enable_stripe_webhooks
+    ActionMailer::Base.deliveries.clear
+    customer = stripe_customer_for(@acme)
+
+    deliver_stripe_event(stripe_event("charge.succeeded", stripe_charge(customer: customer)))
+    deliver_stripe_event(stripe_event("charge.succeeded", stripe_charge(customer: customer)))
+
+    assert_equal 2, ActionMailer::Base.deliveries.size
+  end
+
+  test "failed charges and unknown customers get no receipt email" do
+    enable_stripe_webhooks
+    ActionMailer::Base.deliveries.clear
+    customer = stripe_customer_for(@acme)
+    stranger = Pay::Stripe::Customer.new(processor: "stripe", processor_id: stripe_id("cus"), owner: @acme)
+
+    deliver_stripe_event(stripe_event("charge.failed", stripe_charge(customer: customer, status: "failed")))
+    deliver_stripe_event(stripe_event("charge.succeeded", stripe_charge(customer: stranger)))
+
+    assert_empty ActionMailer::Base.deliveries
+  end
+
+  test "a receipt goes only to the billing email of the charge's own account" do
+    enable_stripe_webhooks
+    ActionMailer::Base.deliveries.clear
+    stripe_customer_for(@acme)
+    globex = accounts(:globex)
+
+    deliver_stripe_event(stripe_event("charge.succeeded", stripe_charge(customer: stripe_customer_for(globex))))
+
+    assert_equal [ globex.owner.email_address ], ActionMailer::Base.deliveries.sole.to
+    assert_not_equal globex.owner.email_address, @owner.email_address
+  end
+
   # --- Ignored events ---------------------------------------------------
 
   test "unhandled event types are acknowledged and not stored" do

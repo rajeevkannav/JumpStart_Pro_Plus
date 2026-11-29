@@ -47,3 +47,6 @@ gem "omniauth-rails_csrf_protection"
 # Added by mogra
 gem "pay"
 gem "stripe"
+
+# Added by mogra
+gem "receipts", "~> 2.4"
