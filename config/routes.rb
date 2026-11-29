@@ -78,6 +78,9 @@ Rails.application.routes.draw do
   namespace :api, defaults: { format: :json } do
     namespace :v1 do
       get "me", to: "me#show", as: :me
+      # Sign in with email + password (+ OTP) for a token; sign out revokes it.
+      post "auth", to: "auth#create", as: :auth
+      delete "auth", to: "auth#destroy"
       resources :accounts, only: %i[ index show ]
       match "*path", to: "base#not_found", via: :all, as: :not_found
     end

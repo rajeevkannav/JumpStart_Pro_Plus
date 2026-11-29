@@ -14,9 +14,11 @@ module Api
       before_action :authenticate_api_token
       # Declared after authentication so it counts per token, not per IP,
       # and unauthenticated requests never use up a token's allowance. One
-      # scope for the whole API, so the limit spans every endpoint.
+      # scope for the whole API, so the limit spans every endpoint. Skipped
+      # for actions that don't authenticate (sign-in has its own limits).
       rate_limit to: RATE_LIMIT, within: RATE_LIMIT_WINDOW, scope: "api_v1", name: "token",
-        by: -> { @api_token.id }, with: -> { render_error("rate_limited", :too_many_requests) }
+        by: -> { @api_token.id }, with: -> { render_error("rate_limited", :too_many_requests) },
+        if: -> { @api_token }
 
       rescue_from ActiveRecord::RecordNotFound, with: :render_not_found
 
