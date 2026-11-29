@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "provider": "claude-code-local",
+  "generatedAt": "2026-11-29T04:00:03.018Z",
+  "totals": {
+    "calls": 1,
+    "turns": 36,
+    "inputTokens": 24,
+    "outputTokens": 19922,
+    "costUsdEquivalent": 0.4298565000000001,
+    "elapsedMs": 129488
+  },
+  "calls": [
+    {
+      "phase": "incremental-build",
+      "timestamp": "2026-11-29T04:00:02.717Z",
+      "provider": "claude-code",
+      "model": "sonnet",
+      "costUsd": 0.4298565000000001,
+      "turns": 36,
+      "inputTokens": 24,
+      "outputTokens": 19922,
+      "cacheReadTokens": 609045,
+      "elapsedMs": 129488
+    }
+  ]
+}

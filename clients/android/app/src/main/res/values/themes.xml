@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light only, matching the web app. Hotwire fragments provide their own toolbar. -->
+    <style name="Base.Theme.JumpStart" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/action</item>
+        <item name="colorOnPrimary">@color/paper</item>
+        <item name="colorSecondary">@color/accent</item>
+        <item name="android:windowBackground">@color/paper</item>
+    </style>
+
+    <style name="Theme.JumpStart" parent="Base.Theme.JumpStart" />
+</resources>
