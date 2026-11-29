@@ -1,0 +1,16 @@
+launched:
+  title: Team accounts are here
+  body: Invite your colleagues to a shared account.
+  kind: new
+  published_at: <%= 2.days.ago %>
+
+draft:
+  title: Secret upcoming feature
+  body: Not ready for anyone but staff.
+  kind: improvement
+
+scheduled:
+  title: Scheduled maintenance notes
+  body: Goes out next week.
+  kind: fix
+  published_at: <%= 7.days.from_now %>

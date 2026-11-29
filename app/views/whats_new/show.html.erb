@@ -1,0 +1,26 @@
+<div class="w-full min-w-0">
+  <div class="mb-8">
+    <p class="text-xs uppercase tracking-widest text-muted font-medium mb-1">Product updates</p>
+    <h1 class="font-serif text-3xl text-ink font-normal">What's new</h1>
+    <p class="mt-3 text-muted">New features, improvements and fixes in JumpStart Pro Plus.</p>
+  </div>
+
+  <% if @announcements.any? %>
+    <ul role="list" class="border-t border-rule">
+      <% @announcements.each do |announcement| %>
+        <li id="<%= dom_id(announcement) %>" class="border-b border-rule py-8">
+          <article aria-labelledby="<%= dom_id(announcement, :title) %>" class="min-w-0">
+            <p class="flex flex-wrap items-center gap-3 text-xs uppercase tracking-widest text-muted font-medium">
+              <span class="border-l-4 border-accent pl-2 text-ink"><%= announcement.kind_label %></span>
+              <time datetime="<%= announcement.published_at.iso8601 %>"><%= l(announcement.published_at.to_date, format: :long) %></time>
+            </p>
+            <h2 id="<%= dom_id(announcement, :title) %>" class="mt-3 font-serif text-2xl text-ink font-normal break-words"><%= announcement.title %></h2>
+            <div class="mt-3 text-ink break-words space-y-3"><%= simple_format(h(announcement.body)) %></div>
+          </article>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="border-t border-b border-rule py-4 text-muted">No announcements yet.</p>
+  <% end %>
+</div>

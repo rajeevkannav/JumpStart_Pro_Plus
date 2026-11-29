@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -49,6 +49,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_110000) do
     t.datetime "payment_failed_at"
     t.index ["owner_id"], name: "index_accounts_on_owner_id"
     t.index ["owner_id"], name: "index_accounts_on_owner_id_personal", unique: true, where: "(personal = true)"
+  end
+
+  create_table "announcements", force: :cascade do |t|
+    t.string "title", null: false
+    t.text "body", null: false
+    t.string "kind", default: "new", null: false
+    t.datetime "published_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["published_at"], name: "index_announcements_on_published_at"
   end
 
   create_table "connected_accounts", force: :cascade do |t|
@@ -378,6 +388,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_110000) do
     t.boolean "staff", default: false, null: false
     t.string "otp_secret"
     t.datetime "otp_enabled_at"
+    t.datetime "announcements_read_at"
     t.index ["deleted_at"], name: "index_users_on_deleted_at"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
