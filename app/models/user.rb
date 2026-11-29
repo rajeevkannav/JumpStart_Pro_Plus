@@ -106,6 +106,11 @@ class User < ApplicationRecord
     deleted_at.present?
   end
 
+  # Users have no name column: the part of their email before the "@".
+  def display_name
+    email_address.to_s.split("@").first
+  end
+
   def self.generate_otp_secret
     ROTP::Base32.random
   end

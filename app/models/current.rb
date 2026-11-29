@@ -1,6 +1,15 @@
 class Current < ActiveSupport::CurrentAttributes
-  attribute :session, :account, :account_user
-  delegate :user, to: :session, allow_nil: true
+  attribute :session, :account, :account_user, :api_user
+
+  # The browser session's user or, for /api/v1 requests (no session), the
+  # user of the Bearer token.
+  def user
+    session ? session.user : api_user
+  end
+
+  def user=(user)
+    self.api_user = user
+  end
 
   # Setting the account also resolves the signed-in user's membership in it,
   # always through the account's own memberships (never another tenant's).
