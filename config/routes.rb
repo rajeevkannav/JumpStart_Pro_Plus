@@ -70,6 +70,8 @@ Rails.application.routes.draw do
       resource :impersonation, only: :create
     end
     get "audit", to: "audit_events#index", as: :audit_events
+    # Read-only configuration checks (names and on/off only; no form).
+    resource :configuration, only: :show, path: "config"
   end
   # Mission Control Jobs (Solid Queue dashboard). Its controllers inherit from
   # Staff::JobsBaseController, so everyone but staff gets a 404.
