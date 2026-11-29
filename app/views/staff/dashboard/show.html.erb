@@ -4,7 +4,13 @@
     <p class="text-xs uppercase tracking-widest text-muted font-medium mb-1">Staff</p>
     <h1 class="font-serif text-3xl text-ink font-normal">Dashboard</h1>
     <p class="mt-3 text-muted">App-wide totals across every account. Visible to staff only.</p>
-    <p class="mt-3"><%= link_to "Manage announcements", staff_announcements_path, class: "text-action hover:underline font-medium" %></p>
+    <nav aria-label="Staff tools" class="mt-3">
+      <ul role="list" class="flex flex-wrap gap-x-6 gap-y-2">
+        <li><%= link_to "Manage announcements", staff_announcements_path, class: "inline-flex items-center min-h-[24px] text-action hover:underline font-medium" %></li>
+        <li><%= link_to "Users", staff_users_path, class: "inline-flex items-center min-h-[24px] text-action hover:underline font-medium" %></li>
+        <li><%= link_to "Audit log", staff_audit_events_path, class: "inline-flex items-center min-h-[24px] text-action hover:underline font-medium" %></li>
+      </ul>
+    </nav>
   </div>
 
   <section aria-labelledby="totals-heading">

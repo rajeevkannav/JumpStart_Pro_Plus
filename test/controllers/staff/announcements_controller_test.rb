@@ -129,6 +129,52 @@ class Staff::AnnouncementsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to staff_announcements_path
   end
 
+  test "creating an announcement records an audit event" do
+    sign_in_as @staff
+    assert_difference -> { StaffAuditEvent.count }, 1 do
+      post staff_announcements_path, params: valid_params
+    end
+    event = StaffAuditEvent.newest_first.first
+    assert_equal "announcement.create", event.action
+    assert_equal @staff, event.staff_user
+    assert_equal Announcement.order(:id).last, event.target
+    assert_equal "Dark launch", event.metadata["title"]
+    assert_equal "127.0.0.1", event.ip_address
+  end
+
+  test "updating an announcement records the changed fields" do
+    sign_in_as @staff
+    assert_difference -> { StaffAuditEvent.count }, 1 do
+      patch staff_announcement_path(@draft), params: { announcement: { title: "Now public" } }
+    end
+    event = StaffAuditEvent.newest_first.first
+    assert_equal "announcement.update", event.action
+    assert_equal @draft, event.target
+    assert_equal [ "title" ], event.metadata["changed"]
+  end
+
+  test "deleting an announcement records an audit event that outlives it" do
+    sign_in_as @staff
+    assert_difference -> { StaffAuditEvent.count }, 1 do
+      delete staff_announcement_path(@draft)
+    end
+    event = StaffAuditEvent.newest_first.first
+    assert_equal "announcement.destroy", event.action
+    assert_equal [ "Announcement", @draft.id ], [ event.target_type, event.target_id ]
+    assert_equal "Secret upcoming feature", event.metadata["title"]
+  end
+
+  test "failed changes and non-staff attempts record nothing" do
+    assert_no_difference -> { StaffAuditEvent.count } do
+      post staff_announcements_path, params: valid_params
+      sign_in_as users(:one)
+      delete staff_announcement_path(@draft)
+      sign_in_as @staff
+      post staff_announcements_path, params: { announcement: { title: "" } }
+      patch staff_announcement_path(@draft), params: { announcement: { title: "" } }
+    end
+  end
+
   test "staff dashboard links to announcements" do
     sign_in_as @staff
     get staff_dashboard_path

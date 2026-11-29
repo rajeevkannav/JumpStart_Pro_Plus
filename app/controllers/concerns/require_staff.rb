@@ -31,4 +31,10 @@ module RequireStaff
     def enforce_staff
       raise ActiveRecord::RecordNotFound unless staff?
     end
+
+    # Appends to the staff audit log on behalf of the signed-in staff user.
+    def record_staff_audit!(action, target: nil, metadata: {})
+      StaffAuditEvent.record!(staff: resume_session.user, action: action, target: target,
+        metadata: metadata, request: request)
+    end
 end

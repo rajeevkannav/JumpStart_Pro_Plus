@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -400,6 +400,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_140000) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "staff_audit_events", force: :cascade do |t|
+    t.bigint "staff_user_id", null: false
+    t.string "action", null: false
+    t.string "target_type"
+    t.bigint "target_id"
+    t.jsonb "metadata", default: {}, null: false
+    t.string "ip_address"
+    t.datetime "created_at", null: false
+    t.index ["action", "created_at"], name: "index_staff_audit_events_on_action_and_created_at"
+    t.index ["created_at", "id"], name: "index_staff_audit_events_on_created_at_and_id"
+    t.index ["staff_user_id"], name: "index_staff_audit_events_on_staff_user_id"
+    t.index ["target_type", "target_id"], name: "index_staff_audit_events_on_target_type_and_target_id"
+  end
+
   create_table "stripe_events", force: :cascade do |t|
     t.string "stripe_event_id", null: false
     t.string "event_type", null: false
@@ -453,5 +467,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_140000) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "staff_audit_events", "users", column: "staff_user_id"
   add_foreign_key "stripe_events", "pay_webhooks", on_delete: :nullify
 end

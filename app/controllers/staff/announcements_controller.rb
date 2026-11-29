@@ -17,7 +17,7 @@ module Staff
 
     def create
       @announcement = Announcement.new(announcement_params)
-      if @announcement.save
+      if save_with_audit("announcement.create")
         redirect_to staff_announcements_path, notice: "Announcement saved."
       else
         render :new, status: :unprocessable_entity
@@ -28,7 +28,8 @@ module Staff
     end
 
     def update
-      if @announcement.update(announcement_params)
+      @announcement.assign_attributes(announcement_params)
+      if save_with_audit("announcement.update", changed: @announcement.changed)
         redirect_to staff_announcements_path, notice: "Announcement updated."
       else
         render :edit, status: :unprocessable_entity
@@ -36,13 +37,26 @@ module Staff
     end
 
     def destroy
-      @announcement.destroy!
+      Announcement.transaction do
+        @announcement.destroy!
+        record_staff_audit!("announcement.destroy", target: @announcement, metadata: { title: @announcement.title })
+      end
       redirect_to staff_announcements_path, notice: "Announcement deleted.", status: :see_other
     end
 
     private
       def set_announcement
         @announcement = Announcement.find(params[:id])
+      end
+
+      # Saves @announcement and records +action+ in one transaction, so a
+      # change is never kept without its audit entry.
+      def save_with_audit(action, **metadata)
+        Announcement.transaction do
+          saved = @announcement.save
+          record_staff_audit!(action, target: @announcement, metadata: { title: @announcement.title, **metadata }) if saved
+          saved
+        end
       end
 
       def announcement_params
