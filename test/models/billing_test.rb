@@ -100,4 +100,46 @@ class BillingTest < ActiveSupport::TestCase
     ENV.delete(Billing::WEBHOOK_SECRET_ENV)
     assert_not Billing.webhooks_enabled?, "no secret"
   end
+
+  test "stripe_url? accepts only https URLs on stripe.com" do
+    %w[
+      https://billing.stripe.com/p/session/test_abc
+      https://invoice.stripe.com/i/acct_x/test_y
+      https://stripe.com/x
+    ].each { |url| assert Billing.stripe_url?(url), url }
+
+    [
+      nil, "", "javascript:alert(1)", "http://billing.stripe.com/p", "https://evil.example/p",
+      "https://stripe.com.evil.example/p", "https://evilstripe.com/p", "https://user@billing.stripe.com/p",
+      "//billing.stripe.com/p", "not a url"
+    ].each { |url| assert_not Billing.stripe_url?(url), url.inspect }
+  end
+
+  test "the billing portal gateway refuses a URL that isn't Stripe's" do
+    enable_billing
+    account = accounts(:acme)
+    customer = Pay::Stripe::Customer.create!(owner: account, processor: "stripe", processor_id: "cus_test_#{SecureRandom.alphanumeric(8)}", default: true)
+    customer.define_singleton_method(:billing_portal) { |**| Data.define(:url).new(url: "https://evil.example/p") }
+    account.define_singleton_method(:payment_processor) { customer }
+
+    assert_raises(StripeBillingPortal::Error) do
+      StripeBillingPortal.new.url_for(account: account, return_url: "https://example.com/billing")
+    end
+  end
+
+  test "the billing portal gateway returns Stripe's portal URL for the account's Stripe customer" do
+    enable_billing
+    account = accounts(:acme)
+    customer = Pay::Stripe::Customer.create!(owner: account, processor: "stripe", processor_id: "cus_test_#{SecureRandom.alphanumeric(8)}", default: true)
+    requested = nil
+    customer.define_singleton_method(:billing_portal) do |**options|
+      requested = options
+      Data.define(:url).new(url: "https://billing.stripe.com/p/session/test_x")
+    end
+    account.define_singleton_method(:payment_processor) { customer }
+
+    assert_equal "https://billing.stripe.com/p/session/test_x",
+      StripeBillingPortal.new.url_for(account: account, return_url: "https://example.com/billing")
+    assert_equal({ return_url: "https://example.com/billing" }, requested)
+  end
 end

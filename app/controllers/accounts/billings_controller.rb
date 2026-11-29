@@ -1,5 +1,6 @@
 # The billing page of an account: its current plan, when it renews or ends,
-# and the plans on offer.
+# the plans on offer, its invoices (Pay charges) and a button to Stripe's
+# billing portal.
 #
 #   GET /accounts/:account_id/billing
 #
@@ -12,10 +13,15 @@ module Accounts
     prepend_before_action :require_billing_enabled
     before_action :set_account
 
+    # The most recent charges listed under "Invoices"; older ones are in
+    # Stripe's billing portal.
+    INVOICE_LIMIT = 24
+
     def show
       @subscription = @account.active_subscription
       @plan = Plan.for(@account)
       @plans = Plan.available
+      @charges = @account.pay_charges.order(created_at: :desc, id: :desc).limit(INVOICE_LIMIT)
     end
 
     private

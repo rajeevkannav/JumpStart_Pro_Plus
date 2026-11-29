@@ -30,6 +30,16 @@
     </dl>
   </section>
 
+  <section aria-labelledby="portal-heading" class="mt-8 flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-8">
+    <div class="min-w-0 max-w-xl">
+      <h2 id="portal-heading" class="font-serif text-xl text-ink font-normal">Manage billing</h2>
+      <p class="mt-1 text-sm text-muted">Update the card, download invoices or cancel the subscription in Stripe's billing portal (test mode). You'll come back here when you're done.</p>
+    </div>
+    <%= button_to "Open billing portal", account_billing_portal_path(@account),
+          form: { data: { turbo: false } },
+          class: "inline-flex items-center justify-center min-h-[44px] px-4 py-2 border border-ink bg-white text-ink hover:bg-mist rounded-none font-medium text-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action" %>
+  </section>
+
   <section aria-labelledby="plans-heading" class="mt-12">
     <h2 id="plans-heading" class="font-serif text-2xl text-ink font-normal">Plans</h2>
     <% if @subscription %>
@@ -72,6 +82,49 @@
         </li>
       <% end %>
     </ul>
+  </section>
+
+  <section aria-labelledby="invoices-heading" class="mt-12">
+    <h2 id="invoices-heading" class="font-serif text-2xl text-ink font-normal">Invoices</h2>
+    <% if @charges.any? %>
+      <p class="mt-2 text-muted">Payments for <%= @account.name %>, newest first.</p>
+      <ul role="list" class="mt-6 border-t border-rule">
+        <% @charges.each do |charge| %>
+          <% invoice_url = charge_invoice_url(charge) %>
+          <li class="border-b border-rule py-4">
+            <dl class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 items-center">
+              <div class="min-w-0">
+                <dt class="text-xs uppercase tracking-widest text-muted font-medium">Date</dt>
+                <dd class="mt-1 text-ink"><%= billing_date(charge.created_at) %></dd>
+              </div>
+              <div class="min-w-0">
+                <dt class="text-xs uppercase tracking-widest text-muted font-medium">Amount</dt>
+                <dd class="mt-1 text-ink"><%= charge_amount(charge) %></dd>
+              </div>
+              <div class="min-w-0">
+                <dt class="text-xs uppercase tracking-widest text-muted font-medium">Status</dt>
+                <dd class="mt-1 text-ink"><%= charge_status(charge) %></dd>
+              </div>
+              <div class="min-w-0">
+                <dt class="sr-only">Invoice</dt>
+                <dd>
+                  <% if invoice_url %>
+                    <%= link_to invoice_url, target: "_blank", rel: "noopener noreferrer",
+                          class: "inline-flex items-center min-h-[44px] text-action hover:underline font-medium" do %>
+                      View invoice<span class="sr-only"> from <%= billing_date(charge.created_at) %> (opens Stripe in a new tab)</span>
+                    <% end %>
+                  <% else %>
+                    <span class="inline-flex items-center min-h-[44px] text-sm text-muted">No invoice</span>
+                  <% end %>
+                </dd>
+              </div>
+            </dl>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="mt-2 text-muted">No invoices yet. They appear here after the first payment.</p>
+    <% end %>
   </section>
 
   <p class="mt-12">
