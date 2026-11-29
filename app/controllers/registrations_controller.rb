@@ -1,5 +1,6 @@
 class RegistrationsController < ApplicationController
   allow_unauthenticated_access only: %i[ new create ]
+  allow_search_indexing only: :new
 
   rate_limit to: 5, within: 1.hour, only: :create, with: -> {
     respond_to do |format|

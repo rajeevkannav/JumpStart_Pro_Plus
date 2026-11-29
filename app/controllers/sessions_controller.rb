@@ -1,5 +1,6 @@
 class SessionsController < ApplicationController
   allow_unauthenticated_access only: %i[ new create ]
+  allow_search_indexing only: :new
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> {
     respond_to do |format|
       format.html { redirect_to new_session_path, alert: "Try again later." }

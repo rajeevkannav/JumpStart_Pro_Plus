@@ -5,5 +5,6 @@ class ApplicationController < ActionController::Base
   include AccountAuthorization
   include RequireSudo
   include RequireStaff
+  include SearchIndexing
   allow_browser versions: :modern
 end

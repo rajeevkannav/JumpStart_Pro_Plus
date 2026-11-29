@@ -103,6 +103,8 @@ Rails.application.routes.draw do
   # Hotwire Native path configuration (public; ios_v1 and android_v1).
   get "configurations/:platform", to: "configurations#show", as: :hotwire_native_configuration,
     format: true, constraints: { platform: /(ios|android)_v1/, format: "json" }
-  get "up" => "rails/health#show", as: :rails_health_check
+  # Public pages only (see Sitemap); robots.txt points here.
+  get "sitemap.xml", to: "sitemaps#show", as: :sitemap, defaults: { format: :xml }, format: false
+  get "up" =>"rails/health#show", as: :rails_health_check
   root "pages#home"
 end
