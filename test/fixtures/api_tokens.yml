@@ -1,0 +1,11 @@
+# Digests of random values: fixture tokens can't be used to authenticate.
+# Tests that need a working token create one with ApiToken.generate.
+one_active:
+  user: one
+  name: One CI token
+  token_digest: <%= SecureRandom.hex(32) %>
+
+two_active:
+  user: two
+  name: Two script token
+  token_digest: <%= SecureRandom.hex(32) %>

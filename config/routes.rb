@@ -55,6 +55,9 @@ Rails.application.routes.draw do
     resources :connected_accounts, only: %i[ index destroy ]
     # Current.user's email switches per kind of notification.
     resource :notifications, only: %i[ show update ]
+    # Current.user's personal API tokens (sudo to create or revoke; revoking
+    # keeps the row). Plain tokens are shown once, on create.
+    resources :api_tokens, only: %i[ index new create destroy ]
   end
   # App-wide dashboard for staff only (everyone else gets a 404).
   get "staff", to: "staff/dashboard#show", as: :staff_dashboard
