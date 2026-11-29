@@ -7,6 +7,7 @@
     <%= csp_meta_tag %>
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+    <%= yield :head %>
   </head>
   <body class="bg-paper text-ink font-sans antialiased min-h-screen flex flex-col">
     <% unless try(:turbo_native_app?) %>

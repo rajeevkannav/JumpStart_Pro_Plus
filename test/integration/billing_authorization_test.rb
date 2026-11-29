@@ -87,6 +87,84 @@ class BillingAuthorizationTest < ActionDispatch::IntegrationTest
     assert_select "section[aria-labelledby=current-plan-heading]", text: /Pro yearly/, count: 0
   end
 
+  # --- Checkout -------------------------------------------------------------
+
+  test "the owner can start checkout and return from it" do
+    enable_billing
+    sign_in_to_acme @owner
+
+    get new_account_checkout_path(@acme, plan: "pro_monthly")
+    assert_response :success
+    get account_checkout_path(@acme, stripe_checkout_session_id: fake_checkout.last_session_id)
+    assert_redirected_to account_billing_path(@acme)
+    assert @acme.reload.active_subscription
+  end
+
+  test "admins and members get 404 from checkout, before any sudo prompt" do
+    enable_billing
+    sign_in_to_acme @owner
+    get new_account_checkout_path(@acme, plan: "pro_monthly")
+    session_id = fake_checkout.last_session_id
+    delete session_path
+
+    [ @admin, @member ].each do |user|
+      sign_in_to_acme user
+      Session.where(user: user).update_all(sudo_at: 1.hour.ago)
+
+      get new_account_checkout_path(@acme, plan: "pro_monthly")
+      assert_response :not_found, "#{user.email_address} should not start checkout"
+      get account_checkout_path(@acme, stripe_checkout_session_id: session_id)
+      assert_response :not_found, "#{user.email_address} should not complete checkout"
+      delete session_path
+    end
+    assert_equal 1, fake_checkout.started.size
+    assert_nil @acme.reload.active_subscription
+  end
+
+  test "a former owner gets 404 from checkout after transferring ownership" do
+    enable_billing
+    @acme.transfer_ownership_to!(@admin)
+    sign_in_to_acme @owner
+
+    get new_account_checkout_path(@acme, plan: "pro_monthly")
+    assert_response :not_found
+  end
+
+  test "nobody can check out for another tenant" do
+    enable_billing
+    sign_in_as users(:two)
+    get new_account_checkout_path(accounts(:globex), plan: "pro_monthly")
+    globex_session = fake_checkout.last_session_id
+    delete session_path
+
+    sign_in_as @owner
+    [ accounts(:globex), accounts(:two_personal) ].each do |account|
+      get new_account_checkout_path(account, plan: "pro_monthly")
+      assert_response :not_found
+      get account_checkout_path(account, stripe_checkout_session_id: globex_session)
+      assert_response :not_found
+    end
+    get new_account_checkout_path(account_id: Account.maximum(:id).to_i + 1, plan: "pro_monthly")
+    assert_response :not_found
+
+    # Globex's session can't be redeemed on one of your own accounts either.
+    get account_checkout_path(@acme, stripe_checkout_session_id: globex_session)
+    assert_redirected_to account_billing_path(@acme)
+    assert_nil @acme.reload.active_subscription
+    assert_nil accounts(:globex).reload.active_subscription
+  end
+
+  test "admins and members see no checkout links" do
+    enable_billing
+
+    [ @admin, @member ].each do |user|
+      sign_in_to_acme user
+      get account_path(@acme)
+      assert_select "a[href^=?]", new_account_checkout_path(@acme), count: 0
+      delete session_path
+    end
+  end
+
   # --- Links ---------------------------------------------------------------
 
   test "the owner sees billing links while billing is enabled" do

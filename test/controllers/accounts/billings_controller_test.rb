@@ -52,7 +52,7 @@ class Accounts::BillingsControllerTest < ActionDispatch::IntegrationTest
     assert_current_plan "Free"
   end
 
-  test "lists every plan on offer, with inert choose buttons" do
+  test "lists every plan on offer, each paid plan linking to its checkout" do
     enable_billing
     sign_in_as @owner
 
@@ -60,8 +60,18 @@ class Accounts::BillingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h3", "Free"
     assert_select "h3", "Pro monthly"
     assert_select "h3", "Pro yearly"
-    assert_select "button[disabled]", text: /Choose Pro monthly/
-    assert_select "button[disabled]", text: /Choose Pro yearly/
+    assert_select "a[href=?]", new_account_checkout_path(@acme, plan: "pro_monthly"), text: "Choose Pro monthly"
+    assert_select "a[href=?]", new_account_checkout_path(@acme, plan: "pro_yearly"), text: "Choose Pro yearly"
+  end
+
+  test "a subscribed account gets no checkout links" do
+    enable_billing
+    subscribe_with_fake_processor(@acme, "pro_monthly")
+    sign_in_as @owner
+
+    get account_billing_path(@acme)
+    assert_select "a", text: /Choose Pro/, count: 0
+    assert_match "Already subscribed", response.body
   end
 
   test "a plan whose price env var is missing is hidden instead of failing" do
