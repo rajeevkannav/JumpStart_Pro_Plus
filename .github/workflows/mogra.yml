@@ -18,7 +18,7 @@ jobs:
       (github.event.action == 'labeled' && (github.event.label.name == 'mogra:approved' || github.event.label.name == 'mogra:run'))
     # Rails + Hotwire Native: intake -> build -> verify-rails-pg / verify-android-apk / verify-ios-xcode -> deploy.
     # Pinned to a release; move the tag here and in control_plane_ref together.
-    uses: rajeevkannav/ProductionLine/.github/workflows/mogra.yml@v0.2.3-rails-native
+    uses: rajeevkannav/ProductionLine/.github/workflows/mogra.yml@v0.2.4-rails-native
     permissions:
       contents: write
       issues: write
@@ -27,7 +27,7 @@ jobs:
       security-events: write
     with:
       control_plane_repo: "rajeevkannav/ProductionLine"
-      control_plane_ref: "v0.2.3-rails-native"
+      control_plane_ref: "v0.2.4-rails-native"
     secrets:
       MOGRA_BOT_TOKEN: ${{ secrets.MOGRA_BOT_TOKEN }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
