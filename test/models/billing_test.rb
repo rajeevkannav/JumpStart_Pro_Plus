@@ -76,9 +76,28 @@ class BillingTest < ActiveSupport::TestCase
     assert_equal ENV[Billing::PUBLIC_KEY_ENV], Pay::Stripe.public_key
   end
 
-  test "Pay's routes are not mounted" do
+  test "only the Stripe webhook is routed under /pay; Pay's engine is not mounted" do
+    assert_equal({ controller: "stripe_webhooks", action: "create" },
+      Rails.application.routes.recognize_path("/pay/webhooks/stripe", method: :post))
     assert_raises(ActionController::RoutingError) do
-      Rails.application.routes.recognize_path("/pay/webhooks/stripe", method: :post)
+      Rails.application.routes.recognize_path("/pay/payments/1", method: :get)
     end
+  end
+
+  test "webhooks are enabled only with test keys and a signing secret" do
+    assert_not Billing.webhooks_enabled?
+
+    ENV[Billing::WEBHOOK_SECRET_ENV] = "whsec_#{SecureRandom.alphanumeric(24)}"
+    assert_not Billing.webhooks_enabled?, "no keys"
+
+    use_live_stripe_keys
+    assert_not Billing.webhooks_enabled?, "live keys"
+
+    enable_billing
+    assert Billing.webhooks_enabled?
+    assert_equal ENV[Billing::WEBHOOK_SECRET_ENV], Pay::Stripe.signing_secret
+
+    ENV.delete(Billing::WEBHOOK_SECRET_ENV)
+    assert_not Billing.webhooks_enabled?, "no secret"
   end
 end

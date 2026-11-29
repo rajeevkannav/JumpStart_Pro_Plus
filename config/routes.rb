@@ -48,6 +48,9 @@ Rails.application.routes.draw do
   end
   # App-wide dashboard for staff only (everyone else gets a 404).
   get "staff", to: "staff/dashboard#show", as: :staff_dashboard
+  # Stripe webhooks (signed with STRIPE_WEBHOOK_SECRET; 404 while billing is
+  # off or no secret is set). Pay's path; Pay's engine itself isn't mounted.
+  post "pay/webhooks/stripe", to: "stripe_webhooks#create", as: :stripe_webhook
   get "up" => "rails/health#show", as: :rails_health_check
   root "pages#home"
 end

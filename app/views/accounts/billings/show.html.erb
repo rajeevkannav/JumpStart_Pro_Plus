@@ -5,6 +5,16 @@
     <p class="mt-3 text-muted">The plan for this account. Bills go to <span class="text-ink break-all"><%= @account.email %></span>, the owner's email.</p>
   </div>
 
+  <% if @account.payment_failed_at? %>
+    <section aria-labelledby="payment-failed-heading" role="alert" class="mb-8 bg-white text-ink border border-rule border-l-4 border-l-danger px-4 sm:px-6 py-4">
+      <h2 id="payment-failed-heading" class="font-medium text-danger">Payment failed</h2>
+      <p class="mt-1 text-sm break-words">
+        Stripe couldn't charge the card for <%= @account.name %> on <%= billing_date(@account.payment_failed_at) %>.
+        Stripe retries automatically. If every retry fails, the subscription is cancelled and this account moves to the free plan.
+      </p>
+    </section>
+  <% end %>
+
   <section aria-labelledby="current-plan-heading" class="border-t-4 border-t-accent border-b border-rule bg-mist px-4 sm:px-6 py-6">
     <h2 id="current-plan-heading" class="text-xs uppercase tracking-widest text-muted font-medium">Current plan</h2>
     <p class="mt-2 font-serif text-2xl text-ink font-normal"><%= @plan.name %></p>

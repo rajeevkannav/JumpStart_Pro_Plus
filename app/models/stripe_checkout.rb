@@ -48,4 +48,11 @@ class StripeCheckout
   rescue Pay::Error, ::Stripe::StripeError => e
     raise Error, e.message
   end
+
+  # Re-reads a subscription from Stripe and stores it for +customer+ (a
+  # Pay::Customer). Used by the checkout.session.completed webhook, whose
+  # payload only carries the subscription id.
+  def sync_subscription(subscription_id, customer:)
+    Pay::Stripe::Subscription.sync(subscription_id, customer: customer)
+  end
 end
