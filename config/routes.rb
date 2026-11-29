@@ -105,6 +105,8 @@ Rails.application.routes.draw do
     format: true, constraints: { platform: /(ios|android)_v1/, format: "json" }
   # Public pages only (see Sitemap); robots.txt points here.
   get "sitemap.xml", to: "sitemaps#show", as: :sitemap, defaults: { format: :xml }, format: false
+  # Crawl rules with an absolute Sitemap URL (public/robots.txt can't know the host).
+  get "robots.txt", to: "robots#show", as: :robots, format: false
   get "up" =>"rails/health#show", as: :rails_health_check
   root "pages#home"
 end

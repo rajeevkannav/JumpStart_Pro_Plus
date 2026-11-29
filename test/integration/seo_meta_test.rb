@@ -134,13 +134,40 @@ class SeoMetaTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, users(:one).email_address
   end
 
-  test "robots.txt disallows private areas and points to the sitemap" do
-    robots = Rails.root.join("public/robots.txt").read
+  test "robots.txt disallows private areas and points to the sitemap with an absolute URL" do
+    assert_not Rails.root.join("public/robots.txt").exist?, "a static robots.txt would shadow the dynamic one"
+
+    get "/robots.txt"
+    assert_response :success
+    assert_equal "text/plain", response.media_type
+    assert_includes response.headers["Cache-Control"], "public"
+
+    robots = response.body
     %w[ /staff /settings /account /accounts /api /notifications ].each do |path|
       assert_match(/^Disallow: #{Regexp.escape(path)}$/, robots)
     end
+    assert_match(/^User-agent: \*$/, robots)
     assert_match(/^Allow: \/$/, robots)
-    assert_match(/^Sitemap: .*\/sitemap\.xml$/, robots)
+    assert_match(/^Sitemap: http:\/\/www\.example\.com\/sitemap\.xml$/, robots)
+  end
+
+  test "robots.txt is the same when signed in and sets no session cookie" do
+    get "/robots.txt"
+    signed_out = response.body
+    assert_nil response.headers["Set-Cookie"]
+
+    sign_in_as users(:one)
+    get "/robots.txt"
+    assert_equal signed_out, response.body
+  end
+
+  test "robots.txt sitemap URL uses APP_HOST in production" do
+    controller = RobotsController.new
+    with_env("APP_HOST", "app.example.org") do
+      request = Struct.new(:base_url).new("http://proxy.internal:3000")
+      body = controller.send(:body_for, Sitemap.base_url(request, production: true))
+      assert_match(/^Sitemap: https:\/\/app\.example\.org\/sitemap\.xml$/, body)
+    end
   end
 
   private
