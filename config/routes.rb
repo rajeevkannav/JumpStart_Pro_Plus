@@ -64,6 +64,9 @@ Rails.application.routes.draw do
   # Staff write the app-wide "What's New" feed (everyone else gets a 404).
   namespace :staff do
     resources :announcements, only: %i[ index new create edit update destroy ]
+    # Read-only user directory and the append-only staff audit log.
+    resources :users, only: %i[ index show ]
+    get "audit", to: "audit_events#index", as: :audit_events
   end
   # Published announcements for signed-in users; visiting marks them read.
   get "whats_new", to: "whats_new#show", as: :whats_new

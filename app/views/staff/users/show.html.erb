@@ -1,0 +1,49 @@
+<% content_for :title, "User #{@user.email_address}" %>
+<%# Read-only. Only non-secret facts are shown: never digests, OTP secrets, recovery codes, tokens or session ids. %>
+<div class="w-full min-w-0">
+  <div class="mb-8">
+    <p class="text-xs uppercase tracking-widest text-muted font-medium mb-1">Staff &middot; User</p>
+    <h1 class="font-serif text-3xl text-ink font-normal break-all"><%= @user.email_address %></h1>
+  </div>
+
+  <section aria-labelledby="user-details-heading">
+    <h2 id="user-details-heading" class="font-serif text-2xl text-ink font-normal">Details</h2>
+    <dl class="mt-4 border-t border-rule">
+      <% date = ->(time) { time ? tag.time(l(time, format: :long), datetime: time.iso8601) : "—" } %>
+      <% [
+           [ "Created", date.call(@user.created_at) ],
+           [ "Email confirmed", @user.email_confirmed? ? date.call(@user.email_confirmed_at) : "Not confirmed" ],
+           [ "Deleted", @user.deleted? ? date.call(@user.deleted_at) : "No" ],
+           [ "Two-factor authentication", @user.two_factor_enabled? ? "On" : "Off" ],
+           [ "Staff", @user.staff? ? "Yes" : "No" ],
+           [ "Active sessions", number_with_delimiter(@session_count) ],
+           [ "Active API tokens", number_with_delimiter(@active_api_token_count) ]
+         ].each do |label, value| %>
+        <div class="border-b border-rule py-3 flex flex-wrap justify-between gap-2">
+          <dt class="text-sm text-muted"><%= label %></dt>
+          <dd class="text-ink font-medium"><%= value %></dd>
+        </div>
+      <% end %>
+    </dl>
+  </section>
+
+  <section class="mt-12" aria-labelledby="user-accounts-heading">
+    <h2 id="user-accounts-heading" class="font-serif text-2xl text-ink font-normal">Accounts</h2>
+    <% if @memberships.any? %>
+      <ul role="list" class="mt-4 border-t border-rule">
+        <% @memberships.each do |membership| %>
+          <li id="<%= dom_id(membership.account, :staff) %>" class="border-b border-rule py-3 flex flex-wrap items-baseline justify-between gap-2">
+            <span class="min-w-0 text-ink font-medium break-all"><%= membership.account.name %></span>
+            <span class="text-sm text-muted">
+              <%= membership.account.personal? ? "Personal" : "Team" %> &middot; <%= membership.role.capitalize %>
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="mt-4 text-muted">Not a member of any account.</p>
+    <% end %>
+  </section>
+
+  <p class="mt-8"><%= link_to "Back to users", staff_users_path, class: "text-action hover:underline font-medium" %></p>
+</div>
