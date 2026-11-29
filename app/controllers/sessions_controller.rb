@@ -12,8 +12,17 @@ class SessionsController < ApplicationController
 
   def create
     if user = User.active.authenticate_by(params.permit(:email_address, :password))
-      start_new_session_for user
-      redirect_to after_authentication_url
+      if user.two_factor_enabled?
+        start_two_factor_challenge_for user
+        respond_to do |format|
+          format.html { redirect_to new_session_two_factor_path }
+          format.json { render json: { error: "Two-factor code required." }, status: :unauthorized }
+        end
+      else
+        clear_two_factor_challenge
+        start_new_session_for user
+        redirect_to after_authentication_url
+      end
     else
       respond_to do |format|
         format.html { redirect_to new_session_path, alert: "Try another email address or password." }

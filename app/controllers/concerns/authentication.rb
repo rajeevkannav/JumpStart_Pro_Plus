@@ -45,6 +45,31 @@ module Authentication
       end
     end
 
+    # Two-factor sign-in: after a correct password a user with 2FA on is
+    # not signed in yet. Only a signed, 5-minute token naming them is kept
+    # in the (encrypted) Rails session until they enter a code.
+    TWO_FACTOR_PENDING_KEY = :pending_two_factor_user
+    TWO_FACTOR_PENDING_PURPOSE = :two_factor_sign_in
+    TWO_FACTOR_PENDING_TTL = 5.minutes
+
+    def start_two_factor_challenge_for(user)
+      session[TWO_FACTOR_PENDING_KEY] = user.signed_id(purpose: TWO_FACTOR_PENDING_PURPOSE, expires_in: TWO_FACTOR_PENDING_TTL)
+    end
+
+    # The user waiting to finish signing in, or nil when there is none,
+    # it expired or was tampered with, or 2FA was turned off meanwhile.
+    def pending_two_factor_user
+      token = session[TWO_FACTOR_PENDING_KEY]
+      return if token.blank?
+
+      user = User.active.find_signed(token, purpose: TWO_FACTOR_PENDING_PURPOSE)
+      user if user&.two_factor_enabled?
+    end
+
+    def clear_two_factor_challenge
+      session.delete(TWO_FACTOR_PENDING_KEY)
+    end
+
     def terminate_session
       Current.session.destroy
       cookies.delete(:session_id)
