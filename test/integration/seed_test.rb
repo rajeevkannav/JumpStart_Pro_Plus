@@ -11,6 +11,7 @@ class SeedTest < ActionDispatch::IntegrationTest
     Account.delete_all
     Session.delete_all
     ConnectedAccount.delete_all
+    ApiToken.delete_all
     User.delete_all
   end
 

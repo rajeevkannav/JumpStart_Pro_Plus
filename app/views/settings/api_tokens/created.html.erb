@@ -1,0 +1,33 @@
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
+<div class="max-w-md mx-auto w-full box-border min-w-0">
+  <div class="mb-8">
+    <p class="text-xs uppercase tracking-widest text-muted font-medium mb-1">Account Security</p>
+    <h1 class="font-serif text-3xl text-ink font-normal">Copy your API token</h1>
+    <p class="mt-3 text-muted break-words">&ldquo;<%= @api_token.name %>&rdquo; is ready. Send it as <code class="font-mono">Authorization: Bearer &lt;token&gt;</code>.</p>
+  </div>
+
+  <div class="bg-warning-bg text-warning-text border-l-4 border-warning-text p-4 text-sm font-medium" role="note">
+    Copy it now and keep it somewhere safe. This is the only time it will be shown.
+  </div>
+
+  <div class="mt-6" data-controller="clipboard">
+    <label for="plain_token" class="block text-sm font-medium text-ink mb-2">Your new token</label>
+    <input type="text" id="plain_token" value="<%= @plain_token %>" readonly spellcheck="false" autocomplete="off"
+           data-clipboard-target="source"
+           class="w-full min-h-[44px] px-3 py-2 border border-rule rounded-none font-mono text-sm text-ink bg-mist box-border focus:outline-none focus:ring-2 focus:ring-action">
+    <div class="mt-4 flex flex-wrap items-center gap-4">
+      <button type="button" data-action="clipboard#copy"
+              class="min-h-[44px] px-4 py-2 bg-paper text-ink border border-ink rounded-none cursor-pointer font-medium text-base hover:bg-mist focus-visible:outline-2 focus-visible:outline-action">
+        Copy token
+      </button>
+      <p class="text-sm text-muted" aria-live="polite" data-clipboard-target="status"></p>
+    </div>
+  </div>
+
+  <div class="mt-8 flex flex-wrap items-center gap-4">
+    <%= link_to "I've saved my token", settings_api_tokens_path,
+          class: "inline-flex items-center min-h-[44px] bg-action hover:bg-action-hover text-white font-medium py-2 px-4 rounded-none no-underline text-base focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" %>
+  </div>
+</div>

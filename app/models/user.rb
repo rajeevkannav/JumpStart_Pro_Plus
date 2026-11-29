@@ -9,6 +9,7 @@ class User < ApplicationRecord
   has_many :owned_accounts, class_name: "Account", foreign_key: :owner_id, inverse_of: :owner
   has_one :personal_account, -> { where(personal: true) }, class_name: "Account", foreign_key: :owner_id, inverse_of: :owner
   has_many :recovery_codes, dependent: :delete_all
+  has_many :api_tokens, dependent: :delete_all
   # In-app notifications (Noticed); read them through #visible_notifications.
   has_many :notifications, class_name: "Noticed::Notification", as: :recipient, dependent: :delete_all
 
@@ -157,6 +158,7 @@ class User < ApplicationRecord
     transaction do
       sessions.destroy_all
       connected_accounts.delete_all
+      api_tokens.not_revoked.update_all(revoked_at: Time.current, updated_at: Time.current)
       update!(deleted_at: Time.current, email_address: "deleted-#{id}@invalid")
       personal_account&.update!(name: email_address)
     end
