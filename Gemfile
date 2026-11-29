@@ -43,3 +43,7 @@ gem "omniauth"
 gem "omniauth-github"
 gem "omniauth-google-oauth2"
 gem "omniauth-rails_csrf_protection"
+
+# Added by mogra
+gem "pay"
+gem "stripe"

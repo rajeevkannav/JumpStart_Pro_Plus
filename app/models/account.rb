@@ -5,6 +5,10 @@
 class Account < ApplicationRecord
   TEAM_ACCOUNT_LIMIT = 10
 
+  # The account (not the user) is the billing customer; the owner's email is
+  # the billing email. Only the owner manages billing.
+  pay_customer
+
   belongs_to :owner, class_name: "User"
   has_many :account_users, dependent: :destroy
   has_many :users, through: :account_users
@@ -23,6 +27,21 @@ class Account < ApplicationRecord
 
   def role_for(user)
     account_users.find_by(user: user)&.role
+  end
+
+  # Billing email for Pay (Pay::Customer#email delegates here).
+  def email
+    owner&.email_address
+  end
+
+  # The newest active (or trialing / in its grace period) subscription of
+  # this account's current Pay customers, or nil.
+  def active_subscription
+    pay_subscriptions.active.where(pay_customers: { deleted_at: nil }).order(created_at: :desc).first
+  end
+
+  def current_plan
+    Plan.for(self)
   end
 
   # Removes a membership (an owner removing someone, or a member leaving).
