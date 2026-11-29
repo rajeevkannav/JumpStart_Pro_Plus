@@ -16,8 +16,9 @@ module JumpstartProPlus
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     # oauth_providers.rb is required by config/initializers/omniauth.rb
     # (it's middleware, so it must not be reloaded). billing.rb is required by
-    # config/initializers/pay.rb, which reads it while booting.
-    config.autoload_lib(ignore: %w[assets tasks oauth_providers.rb billing.rb])
+    # config/initializers/pay.rb, which reads it while booting. resend_delivery.rb
+    # (an Action Mailer delivery method) is required by config/initializers/resend.rb.
+    config.autoload_lib(ignore: %w[assets tasks oauth_providers.rb billing.rb resend_delivery.rb])
 
     # Configuration for the application, engines, and railties goes here.
     #

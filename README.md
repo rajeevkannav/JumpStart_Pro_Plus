@@ -72,7 +72,22 @@ How it behaves:
 **Support pack and receipts:**
 - The owner's billing page offers a **Support pack**, a one-time purchase through Stripe Embedded Checkout (`mode: payment`, sudo required). In Stripe (test mode), create a product with a **one-off** price and set `STRIPE_PRICE_SUPPORT_PACK` to its id.
 - Every successful charge (support pack or subscription) gets a PDF receipt with the account name, billing email, amount, date and the card's last 4 digits only. The owner downloads it from **Receipts** on the billing page (`/accounts/:account_id/billing/receipts/:id.pdf`). Everyone else gets a 404.
-- The receipt is also emailed to the billing email when the `charge.succeeded` webhook arrives, once per charge even if Stripe delivers the event more than once. Production uses the test mail delivery method, so no email leaves the app until a mail provider is configured.
+- The receipt is also emailed to the billing email when the `charge.succeeded` webhook arrives, once per charge even if Stripe delivers the event more than once. It is sent through Resend once `RESEND_API_KEY` is set (see below); if sending fails, the receipt stays unsent and is retried.
+
+### 5. Email with Resend (optional)
+Free hosts block outbound SMTP, so production sends email over HTTPS through [Resend](https://resend.com)'s API. Without `RESEND_API_KEY` the app works as before: no email is sent, and the log has one line per skipped email.
+
+| Variable | Value |
+| :--- | :--- |
+| `RESEND_API_KEY` | Resend API key (`re_…`), with **Sending access**. Never committed; it is filtered from logs and error messages |
+| `MAIL_FROM` | Sender, e.g. `JumpStart <mail@your-domain.com>`. Default: `JumpStart <onboarding@resend.dev>` (Resend's test sender, which only delivers to your own Resend account's email until you verify a domain) |
+| `APP_HOST` | Public host used in email links, e.g. `your-app.up.railway.app` (no `https://`) |
+
+1. In Resend, open **API Keys → Create API key** and copy it; to send to anyone, verify your domain under **Domains** and use it in `MAIL_FROM`.
+2. In Railway, add the three variables to the service. Railway redeploys it.
+3. Request a password reset for your own email and check it arrives.
+
+Password resets, email confirmations, invitations and receipts all go through Resend. A Resend error raises, so mail sent in the background (`deliver_later`) is retried with backoff (up to 5 attempts); invitations and sign-up confirmations never fail the request because of mail.
 
 ## License
 [MIT](LICENSE)
