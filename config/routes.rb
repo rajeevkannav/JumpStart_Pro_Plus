@@ -74,6 +74,14 @@ Rails.application.routes.draw do
   # Stripe webhooks (signed with STRIPE_WEBHOOK_SECRET; 404 while billing is
   # off or no secret is set). Pay's path; Pay's engine itself isn't mounted.
   post "pay/webhooks/stripe", to: "stripe_webhooks#create", as: :stripe_webhook
+  # JSON API v1 (Bearer personal API tokens; see Api::V1::BaseController).
+  namespace :api, defaults: { format: :json } do
+    namespace :v1 do
+      get "me", to: "me#show", as: :me
+      resources :accounts, only: %i[ index show ]
+      match "*path", to: "base#not_found", via: :all, as: :not_found
+    end
+  end
   get "up" => "rails/health#show", as: :rails_health_check
   root "pages#home"
 end

@@ -7,6 +7,7 @@ require_relative "test_helpers/two_factor_test_helper"
 require_relative "test_helpers/omniauth_test_helper"
 require_relative "test_helpers/billing_test_helper"
 require_relative "test_helpers/resend_test_helper"
+require_relative "test_helpers/api_test_helper"
 
 OmniAuth.config.test_mode = true
 
@@ -20,6 +21,7 @@ module ActiveSupport
     include SessionTestHelper
     include TwoFactorTestHelper
     include BillingTestHelper
+    include ApiTestHelper
 
     setup do
       Rails.cache.clear
