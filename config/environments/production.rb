@@ -14,8 +14,11 @@ Rails.application.configure do
   config.log_level = :info
   config.log_tags = [ :request_id ]
   config.action_mailer.perform_caching = false
-  config.action_mailer.delivery_method = :test
-  config.action_mailer.raise_delivery_errors = false
+  # Mail goes over HTTPS through Resend when RESEND_API_KEY is set (free hosts
+  # block SMTP). Without the key nothing is sent and each skipped email is
+  # logged in one line. Errors raise so the mail job retries.
+  config.action_mailer.delivery_method = :resend
+  config.action_mailer.raise_delivery_errors = true
   config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST", "localhost:3000"), protocol: "https" }
   config.active_support.report_deprecations = false
   config.active_record.dump_schema_after_migration = false

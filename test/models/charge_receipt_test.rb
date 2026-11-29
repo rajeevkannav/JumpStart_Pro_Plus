@@ -1,6 +1,7 @@
 require "test_helper"
 
 class ChargeReceiptTest < ActiveSupport::TestCase
+  include ResendTestHelper
   setup do
     @acme = accounts(:acme)
     ActionMailer::Base.deliveries.clear
@@ -94,5 +95,25 @@ class ChargeReceiptTest < ActiveSupport::TestCase
     assert_not ChargeReceipt.new(charge).email_once
     assert_empty ActionMailer::Base.deliveries
     assert_nil charge.reload.receipt_emailed_at
+  end
+
+  test "email_once posts the receipt PDF to Resend, and a Resend failure leaves it to be retried" do
+    charge = charge_with_fake_processor(@acme)
+    failing = ResendTestHelper::RecordingTransport.new(status: 503, body: "unavailable")
+    working = ResendTestHelper::RecordingTransport.new
+    key = fake_resend_api_key
+
+    with_resend_delivery(api_key: key, transport: failing, logger: nil) do
+      assert_raises(ResendDelivery::Error) { ChargeReceipt.new(charge).email_once }
+    end
+    assert_nil charge.reload.receipt_emailed_at
+
+    with_resend_delivery(api_key: key, transport: working, logger: nil) do
+      assert ChargeReceipt.new(charge).email_once
+    end
+    json = working.requests.sole.json
+    assert_equal [ @acme.owner.email_address ], json["to"]
+    assert_equal [ ChargeReceipt.new(charge).filename ], json["attachments"].map { |a| a["filename"] }
+    assert charge.reload.receipt_emailed_at
   end
 end

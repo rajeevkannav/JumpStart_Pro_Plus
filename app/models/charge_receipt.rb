@@ -95,7 +95,13 @@ class ChargeReceipt
     return false unless self.class.available?(charge) && account&.email.present?
     return false unless Pay::Charge.where(id: charge.id, receipt_emailed_at: nil).update_all(receipt_emailed_at: Time.current) == 1
 
-    ReceiptMailer.with(charge: charge).receipt.deliver_now
+    begin
+      ReceiptMailer.with(charge: charge).receipt.deliver_now
+    rescue StandardError
+      # Not sent (e.g. Resend is down): release the claim so a retry sends it.
+      Pay::Charge.where(id: charge.id).update_all(receipt_emailed_at: nil)
+      raise
+    end
     true
   end
 
