@@ -1,0 +1,34 @@
+<%# One API endpoint: verb, path, summary, fields ([name, type, description]), curl, status, response. %>
+<section id="<%= id %>" aria-labelledby="<%= id %>-title" class="border-t border-rule pt-8 mt-8 min-w-0">
+  <h3 id="<%= id %>-title" class="font-serif text-xl text-ink font-normal break-words">
+    <code class="font-mono text-base"><%= verb %> <%= path %></code>
+  </h3>
+  <p class="mt-2 text-ink"><%= summary %></p>
+  <% if local_assigns[:auth] == false %>
+    <p class="mt-2 text-sm text-muted">No token needed.</p>
+  <% else %>
+    <p class="mt-2 text-sm text-muted">Requires <code class="font-mono">Authorization: Bearer jsp_…</code>.</p>
+  <% end %>
+
+  <% if local_assigns[:fields].present? %>
+    <h4 class="mt-5 text-xs uppercase tracking-widest text-muted font-medium">Parameters</h4>
+    <dl class="mt-2 border-t border-rule">
+      <% fields.each do |name, type, description| %>
+        <div class="border-b border-rule py-2 flex flex-wrap gap-x-4 gap-y-1">
+          <dt class="font-mono text-sm text-ink break-all"><%= name %> <span class="text-muted">(<%= type %>)</span></dt>
+          <dd class="text-sm text-muted min-w-0"><%= description %></dd>
+        </div>
+      <% end %>
+    </dl>
+  <% end %>
+
+  <h4 class="mt-5 text-xs uppercase tracking-widest text-muted font-medium">Example request</h4>
+  <pre class="mt-2 bg-mist border-l-4 border-accent p-4 text-sm font-mono text-ink whitespace-pre-wrap break-all max-w-full"><code><%= curl %></code></pre>
+
+  <h4 class="mt-5 text-xs uppercase tracking-widest text-muted font-medium">Example response <span class="normal-case tracking-normal font-mono text-ink"><%= status %></span></h4>
+  <% if response_body.present? %>
+    <pre class="mt-2 bg-mist border-l-4 border-accent p-4 text-sm font-mono text-ink whitespace-pre-wrap break-all max-w-full"><code><%= response_body %></code></pre>
+  <% else %>
+    <p class="mt-2 text-sm text-muted">Empty body.</p>
+  <% end %>
+</section>
