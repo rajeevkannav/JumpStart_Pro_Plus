@@ -1,5 +1,8 @@
 Rails.application.routes.draw do
   resource :session
+  # Second step of sign-in for users with two-factor on.
+  get "session/two_factor", to: "sessions/two_factors#new", as: :new_session_two_factor
+  post "session/two_factor", to: "sessions/two_factors#create", as: :session_two_factor
   resource :sudo, only: [ :new, :create ]
   resources :passwords, param: :token
   resource :registration, only: [ :new, :create ]
