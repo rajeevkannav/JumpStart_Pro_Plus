@@ -55,21 +55,68 @@ module BillingTestHelper
     end
   end
 
+  # Stands in for StripeBillingPortal in tests: records each request and
+  # answers with a made-up test-mode portal URL. Nothing reaches Stripe.
+  class FakePortal
+    attr_reader :opened
+
+    def initialize
+      @opened = []
+    end
+
+    def url_for(account:, return_url:)
+      url = "https://billing.stripe.com/p/session/test_#{SecureRandom.alphanumeric(24)}"
+      @opened << { account: account, return_url: return_url, url: url }
+      url
+    end
+  end
+
   def self.included(base)
     base.setup do
       @stashed_billing_env = BILLING_ENV.to_h { |key| [ key, ENV[key] ] }
       BILLING_ENV.each { |key| ENV.delete(key) }
       @stashed_checkout = Billing.checkout
+      @stashed_portal = Billing.portal
       Billing.checkout = FakeCheckout.new
+      Billing.portal = FakePortal.new
     end
     base.teardown do
       @stashed_billing_env&.each { |key, value| value.nil? ? ENV.delete(key) : ENV[key] = value }
       Billing.checkout = @stashed_checkout
+      Billing.portal = @stashed_portal
     end
   end
 
   def fake_checkout
     Billing.checkout
+  end
+
+  def fake_portal
+    Billing.portal
+  end
+
+  # A charge for +account+ through Pay's fake processor. +invoice_url+ is
+  # stored the way Pay stores a Stripe invoice (data.stripe_invoice).
+  def charge_with_fake_processor(account, amount: 1900, invoice_url: nil, created_at: Time.current, **attributes)
+    account.set_payment_processor(:fake_processor, allow_fake: true) unless account.payment_processor&.processor == "fake_processor"
+    data = invoice_url ? { stripe_invoice: { id: stripe_id("in"), hosted_invoice_url: invoice_url } } : {}
+    account.payment_processor.charge(amount, currency: "usd", created_at: created_at, data: data, **attributes)
+  end
+
+  def hosted_invoice_url
+    "https://invoice.stripe.com/i/acct_test/test_#{SecureRandom.alphanumeric(20)}"
+  end
+
+  # A charge payload as Stripe sends it (no payment intent, so Pay doesn't
+  # look up its invoice on Stripe).
+  def stripe_charge(customer:, amount: 1900, status: "succeeded", amount_refunded: 0, id: stripe_id("ch"), created: Time.current)
+    {
+      "id" => id, "object" => "charge", "customer" => customer.processor_id, "amount" => amount,
+      "amount_refunded" => amount_refunded, "refunded" => amount_refunded.positive?, "currency" => "usd", "status" => status,
+      "created" => created.to_i, "application_fee_amount" => nil, "metadata" => {}, "payment_intent" => nil,
+      "receipt_url" => "https://pay.stripe.com/receipts/test_#{SecureRandom.alphanumeric(16)}", "livemode" => false,
+      "payment_method_details" => { "type" => "card", "card" => { "brand" => "visa", "last4" => "4242", "exp_month" => 12, "exp_year" => 2030 } }
+    }
   end
 
   def stripe_key(kind, mode)

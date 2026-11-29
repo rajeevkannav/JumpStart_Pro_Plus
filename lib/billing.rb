@@ -24,12 +24,17 @@ module Billing
   STRIPE_FRAME_SOURCES = %w[ https://js.stripe.com https://*.js.stripe.com https://checkout.stripe.com https://hooks.stripe.com ].freeze
   STRIPE_CONNECT_SOURCES = %w[ https://api.stripe.com https://checkout.stripe.com https://merchant-ui-api.stripe.com ].freeze
 
-  # The checkout gateway: StripeCheckout by default. Tests assign a fake.
+  # The checkout gateway (StripeCheckout) and billing portal gateway
+  # (StripeBillingPortal) by default. Tests assign fakes.
   class << self
-    attr_writer :checkout
+    attr_writer :checkout, :portal
 
     def checkout
       @checkout ||= StripeCheckout.new
+    end
+
+    def portal
+      @portal ||= StripeBillingPortal.new
     end
   end
 
@@ -60,6 +65,17 @@ module Billing
 
   def secret_key
     ENV[SECRET_KEY_ENV].presence
+  end
+
+  # True for an https URL on stripe.com or one of its subdomains (billing
+  # portal sessions, hosted invoices). Anything else is never linked to or
+  # redirected to.
+  def stripe_url?(url)
+    uri = URI.parse(url.to_s)
+    host = uri.host.to_s.downcase
+    uri.is_a?(URI::HTTPS) && uri.userinfo.nil? && (host == "stripe.com" || host.end_with?(".stripe.com"))
+  rescue URI::InvalidURIError
+    false
   end
 
   # Logs one line when live keys are configured, so the reason billing is

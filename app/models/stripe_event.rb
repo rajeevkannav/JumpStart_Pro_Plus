@@ -51,6 +51,7 @@ class StripeEvent < ApplicationRecord
     case payload["type"]
     when /\Acustomer\.subscription\./ then "subscription:#{object["id"]}" if object["id"].present?
     when /\Ainvoice\./ then "invoice_payment:#{object["customer"]}" if object["customer"].present?
+    when /\Acharge\./ then "charge:#{object["id"]}" if object["id"].present?
     end
   end
 

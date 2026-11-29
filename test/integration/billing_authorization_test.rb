@@ -165,6 +165,96 @@ class BillingAuthorizationTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # --- Billing portal ---------------------------------------------------
+
+  test "the owner can open the billing portal" do
+    enable_billing
+    sign_in_to_acme @owner
+
+    post account_billing_portal_path(@acme)
+    assert_redirected_to fake_portal.opened.sole[:url]
+  end
+
+  test "admins and members get 404 from the billing portal, before any sudo prompt" do
+    enable_billing
+
+    [ @admin, @member ].each do |user|
+      sign_in_to_acme user
+      post account_billing_portal_path(@acme)
+      assert_response :not_found, "#{user.email_address} should not open the portal"
+
+      Session.where(user: user).update_all(sudo_at: 1.hour.ago)
+      post account_billing_portal_path(@acme)
+      assert_response :not_found, "#{user.email_address} should get 404, not a sudo prompt"
+      delete session_path
+    end
+    assert_empty fake_portal.opened
+  end
+
+  test "a former owner gets 404 from the billing portal after transferring ownership" do
+    enable_billing
+    @acme.transfer_ownership_to!(@admin)
+    sign_in_to_acme @owner
+
+    post account_billing_portal_path(@acme)
+    assert_response :not_found
+    assert_empty fake_portal.opened
+  end
+
+  test "nobody can open another tenant's billing portal" do
+    enable_billing
+    sign_in_as @owner
+
+    [ accounts(:globex), accounts(:two_personal) ].each do |account|
+      post account_billing_portal_path(account)
+      assert_response :not_found
+    end
+    post account_billing_portal_path(account_id: Account.maximum(:id).to_i + 1)
+    assert_response :not_found
+    assert_empty fake_portal.opened
+  end
+
+  test "admins and members see no billing portal button" do
+    enable_billing
+
+    [ @admin, @member ].each do |user|
+      sign_in_to_acme user
+      get account_path(@acme)
+      assert_select "form[action=?]", account_billing_portal_path(@acme), count: 0
+      delete session_path
+    end
+  end
+
+  # --- Invoices ---------------------------------------------------------
+
+  test "another tenant's invoices never show on your billing page" do
+    enable_billing
+    globex_url = hosted_invoice_url
+    charge_with_fake_processor(accounts(:globex), amount: 77_700, invoice_url: globex_url)
+    charge_with_fake_processor(@acme, amount: 1900)
+    sign_in_as @owner
+
+    get account_billing_path(@acme)
+    assert_response :success
+    assert_match "$19", response.body
+    assert_no_match "$777", response.body
+    assert_no_match globex_url, response.body
+
+    get account_billing_path(accounts(:globex))
+    assert_response :not_found
+  end
+
+  test "invoices of one of your accounts don't show on your other account" do
+    enable_billing
+    charge_with_fake_processor(@acme, amount: 4_200)
+    sign_in_as @owner
+
+    get account_billing_path(accounts(:one_personal))
+    assert_response :success
+    assert_no_match "$42", response.body
+    assert_match "No invoices yet.", response.body
+  end
+
   # --- Links ---------------------------------------------------------------
 
   test "the owner sees billing links while billing is enabled" do

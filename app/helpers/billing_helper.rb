@@ -24,7 +24,7 @@ module BillingHelper
     return "No subscription. The free plan doesn't renew or expire." unless subscription
 
     if subscription.on_grace_period?
-      "Cancelled. Ends on #{billing_date(subscription.ends_at)}."
+      "Cancels on #{billing_date(subscription.ends_at)}."
     elsif subscription.on_trial?
       "Trial ends on #{billing_date(subscription.trial_ends_at)}."
     elsif subscription.current_period_end.present?
@@ -36,6 +36,31 @@ module BillingHelper
 
   def billing_date(time)
     time&.to_date&.to_fs(:long)
+  end
+
+  # "$19.00", "€190.00": a Pay::Charge's amount in its currency.
+  def charge_amount(charge)
+    precision = (charge.amount % 100).zero? ? 0 : 2
+    number_to_currency(charge.amount / 100.0, unit: currency_symbol(charge.currency || "usd"), precision: precision)
+  end
+
+  # Paid, Pending, Failed, Refunded or Partially refunded.
+  def charge_status(charge)
+    return "Refunded" if charge.full_refund?
+    return "Partially refunded" if charge.partial_refund?
+
+    case charge.object.is_a?(Hash) ? charge.object["status"] : nil
+    when "failed" then "Failed"
+    when "pending" then "Pending"
+    else "Paid"
+    end
+  end
+
+  # Stripe's hosted invoice page for a charge, or nil when the charge has no
+  # invoice (or the stored URL isn't a Stripe https URL).
+  def charge_invoice_url(charge)
+    url = charge.data.is_a?(Hash) ? charge.data.dig("stripe_invoice", "hosted_invoice_url") : nil
+    url if url.is_a?(String) && Billing.stripe_url?(url)
   end
 
   private

@@ -55,7 +55,7 @@ Billing stays off, and every billing page and the webhook endpoint answer 404, u
 **Webhook endpoint** (keeps subscriptions in sync when they renew, fail, or are cancelled in Stripe):
 1. In the Stripe Dashboard, switch on **Test mode**, then open **Developers → Webhooks → Add endpoint**.
 2. **Endpoint URL:** `https://<your Railway domain>/pay/webhooks/stripe`.
-3. **Events to send:** `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_succeeded`, `invoice.payment_failed`.
+3. **Events to send:** `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_succeeded`, `invoice.payment_failed`, `charge.succeeded`, `charge.failed`, `charge.refunded` (the charge events fill the **Invoices** list on the billing page).
 4. After saving, click **Reveal** under **Signing secret** and copy the `whsec_…` value.
 5. In Railway, open the service → **Variables** → add `STRIPE_WEBHOOK_SECRET` with that value. Railway redeploys the service.
 6. Back in Stripe, use **Send test webhook** (or `stripe trigger customer.subscription.updated` with the Stripe CLI) and check that the delivery shows `200`.
@@ -64,6 +64,8 @@ How it behaves:
 - A request without a valid `Stripe-Signature` for `STRIPE_WEBHOOK_SECRET` gets `400` and changes nothing. With no secret set, the endpoint returns `404`.
 - Each event is stored (`Pay::Webhook`, plus a `stripe_events` row keyed by the Stripe event id) before a background job applies it. Active Job runs in-process here, so if the app sleeps or restarts before the job runs, the event is applied when Stripe re-delivers it or when the next webhook arrives. The same event twice changes nothing, and an older event that arrives after a newer one is skipped.
 - A cancelled subscription keeps its plan until the paid period ends, then the account is back on **Free**. A failed renewal shows the owner a "Payment failed" banner on the billing page until a payment succeeds.
+
+**Billing portal:** the owner's billing page has **Open billing portal** (sudo required), which opens Stripe's hosted portal to update the card, download invoices or cancel, then returns to the billing page. In the Stripe Dashboard (test mode), save the portal settings once under **Settings → Billing → Customer portal**, or Stripe refuses to open it. Cancelling there "at period end" shows **Cancels on <date>** on the billing page once the webhook arrives.
 - For local testing, run `stripe listen --forward-to localhost:3000/pay/webhooks/stripe` and set `STRIPE_WEBHOOK_SECRET` to the secret it prints.
 
 ## License

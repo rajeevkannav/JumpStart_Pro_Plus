@@ -264,7 +264,7 @@ class StripeWebhooksTest < ActionDispatch::IntegrationTest
     assert @acme.active_subscription.on_grace_period?
     sign_in_as @owner
     get account_billing_path(@acme)
-    assert_match "Ends on #{period_end.to_date.to_fs(:long)}", response.body
+    assert_match "Cancels on #{period_end.to_date.to_fs(:long)}", response.body
 
     travel_to period_end + 1.minute do
       assert_equal "Free", @acme.reload.current_plan.name
@@ -344,6 +344,61 @@ class StripeWebhooksTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_nil @acme.reload.payment_failed_at
+  end
+
+  # --- Charges (invoices) --------------------------------------------------
+
+  test "charge.succeeded records the charge and it shows under invoices" do
+    enable_stripe_webhooks
+    customer = stripe_customer_for(@acme)
+    charge = stripe_charge(customer: customer, amount: 1900, created: Time.zone.local(2026, 11, 2, 12))
+
+    deliver_stripe_event(stripe_event("charge.succeeded", charge))
+    assert_response :ok
+    recorded = @acme.pay_charges.sole
+    assert_equal charge["id"], recorded.processor_id
+    assert_equal 1900, recorded.amount
+
+    sign_in_as @owner
+    get account_billing_path(@acme)
+    assert_select "section[aria-labelledby=invoices-heading] li", text: /#{Regexp.escape(Date.new(2026, 11, 2).to_fs(:long))}.*\$19.*Paid/m
+  end
+
+  test "charge.refunded updates the same charge" do
+    enable_stripe_webhooks
+    customer = stripe_customer_for(@acme)
+    charge = stripe_charge(customer: customer, amount: 1900, created: 1.hour.ago)
+    deliver_stripe_event(stripe_event("charge.succeeded", charge, created: 1.hour.ago))
+
+    deliver_stripe_event(stripe_event("charge.refunded", charge.merge("amount_refunded" => 1900, "refunded" => true)))
+    assert_equal 1900, @acme.pay_charges.sole.amount_refunded
+
+    sign_in_as @owner
+    get account_billing_path(@acme)
+    assert_select "section[aria-labelledby=invoices-heading] li", text: /Refunded/
+  end
+
+  test "a charge for an unknown Stripe customer is ignored" do
+    enable_stripe_webhooks
+    stranger = Pay::Stripe::Customer.new(processor: "stripe", processor_id: stripe_id("cus"), owner: @acme)
+
+    assert_no_difference -> { Pay::Charge.count } do
+      deliver_stripe_event(stripe_event("charge.succeeded", stripe_charge(customer: stranger)))
+    end
+    assert_response :ok
+  end
+
+  test "a charge for one account's customer never shows on another account" do
+    enable_stripe_webhooks
+    stripe_customer_for(@acme)
+    globex = accounts(:globex)
+    deliver_stripe_event(stripe_event("charge.succeeded", stripe_charge(customer: stripe_customer_for(globex), amount: 55_500)))
+
+    assert_equal 1, globex.pay_charges.count
+    assert_empty @acme.pay_charges
+    sign_in_as @owner
+    get account_billing_path(@acme)
+    assert_no_match "$555", response.body
   end
 
   # --- Ignored events ---------------------------------------------------

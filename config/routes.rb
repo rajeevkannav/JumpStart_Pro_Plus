@@ -19,6 +19,8 @@ Rails.application.routes.draw do
     # Stripe Embedded Checkout for a paid plan (owner only, sudo; 404 while
     # billing is off). show is the page Stripe returns to.
     resource :checkout, only: %i[ new show ], module: :accounts
+    # Stripe's hosted billing portal (owner only, sudo; 404 while billing is off).
+    resource :billing_portal, only: :create, module: :accounts
   end
   get "account", to: "accounts#show", as: :current_account
   # Older form-posted switch (account_id in the body); same controller.
