@@ -1,0 +1,10 @@
+<%= @message %>
+<% if @notification.account %>
+Account: <%= @notification.account.name %>
+<% end %>
+
+View details: <%= @link %>
+
+--
+You get this email because email is on for this kind of notification.
+Manage email notifications: <%= settings_notifications_url %>

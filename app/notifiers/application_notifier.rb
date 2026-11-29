@@ -11,21 +11,39 @@
 # still renders after the things it mentions are gone.
 #
 # Delivery is synchronous: the rows are written in the caller's transaction
-# and no job is enqueued (there are no other delivery methods, and
-# production runs Active Job in-process).
+# and Noticed enqueues no job (production runs Active Job in-process).
+#
+# In-app notifications are always created. A copy is also emailed through
+# NotificationMailer (deliver_later, so Resend in production) when the
+# recipient's switch for this notifier is on (User#email_notification?).
 class ApplicationNotifier < Noticed::Event
   # Creates one notification for +recipient+ about +account+. Returns the
   # event, or nil when there is no one to notify.
   #
   # Once every open transaction has committed (so a rolled-back change never
-  # shows up), the new notification is pushed live to the recipient's open
-  # pages (NotificationBroadcast).
+  # shows up or emails anyone), the new notification is pushed live to the
+  # recipient's open pages (NotificationBroadcast) and emailed if wanted.
   def self.notify(account:, recipient:, **params)
     return if account.nil? || recipient.nil? || recipient.deleted?
 
     event = with(record: account, **params).deliver(recipient, enqueue_job: false)
-    ActiveRecord.after_all_transactions_commit { event.broadcast_notifications }
+    ActiveRecord.after_all_transactions_commit do
+      event.broadcast_notifications
+      event.email_notifications
+    end
     event
+  end
+
+  # Emails each of this event's notifications whose recipient wants this
+  # kind by email. A failure to enqueue never fails the change itself.
+  def email_notifications
+    notifications.includes(:recipient).find_each do |notification|
+      next unless notification.recipient.is_a?(User) && notification.recipient.email_notification?(self.class)
+
+      NotificationMailer.with(notification: notification).notification.deliver_later
+    rescue StandardError => error
+      Rails.logger.warn("[notifications] email failed for notification #{notification.id}: #{error.class}")
+    end
   end
 
   # Broadcasts each of this event's notifications to its recipient's stream.

@@ -53,6 +53,8 @@ Rails.application.routes.draw do
     resource :two_factor, only: %i[ show new create destroy ]
     # GitHub/Google identities of Current.user (sudo required to disconnect).
     resources :connected_accounts, only: %i[ index destroy ]
+    # Current.user's email switches per kind of notification.
+    resource :notifications, only: %i[ show update ]
   end
   # App-wide dashboard for staff only (everyone else gets a 404).
   get "staff", to: "staff/dashboard#show", as: :staff_dashboard

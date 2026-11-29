@@ -72,6 +72,21 @@ class User < ApplicationRecord
     notifications.joins(:event).where(noticed_events: { record_type: "Account", record_id: account_users.select(:account_id) })
   end
 
+  # Email switches per notifier, with defaults for keys never saved.
+  def email_preferences
+    NotificationPreferences.new(notification_preferences)
+  end
+
+  def update_email_preferences!(changes)
+    update!(notification_preferences: email_preferences.merge(changes))
+  end
+
+  # True when a notification of +notifier+'s kind should also be emailed:
+  # the switch is on and the address is a live, confirmed one.
+  def email_notification?(notifier)
+    !deleted? && email_confirmed? && email_preferences.email?(NotificationPreferences.key_for(notifier))
+  end
+
   def password_set?
     password_digest.present?
   end

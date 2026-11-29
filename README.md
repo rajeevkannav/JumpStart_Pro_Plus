@@ -99,5 +99,10 @@ To keep the free tier asleep when idle (`config/cable.yml`, `config/initializers
 
 If nobody is connected, nothing is lost: the bell is rendered from the database on every page load.
 
+### 7. Email notifications
+Each user picks which notifications are also emailed at `/settings/notifications` (linked from settings and the notifications inbox). In-app notifications are always created. By default, failed payments and role changes are emailed; accepted invitations and new subscriptions are not. The switches live in `users.notification_preferences` (JSON). A type that was never saved uses its default, so existing users need no backfill.
+
+Emails go through `NotificationMailer` with `deliver_later`, so they use Resend like the other mail. They are sent only after the change commits, only to confirmed addresses, and the switch is checked again at send time. Every email links to `/settings/notifications`.
+
 ## License
 [MIT](LICENSE)

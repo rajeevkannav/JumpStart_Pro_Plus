@@ -1,0 +1,42 @@
+<div class="max-w-md mx-auto w-full box-border min-w-0">
+  <div class="mb-8">
+    <p class="text-xs uppercase tracking-widest text-muted font-medium mb-1">Settings</p>
+    <h1 class="font-serif text-3xl text-ink font-normal">Email notifications</h1>
+    <p class="mt-3 text-muted">
+      Every notification appears in your <%= link_to "notifications inbox", notifications_path, class: "text-action underline hover:no-underline" %>.
+      Choose which ones are also emailed to <span class="text-ink break-all"><%= Current.user.email_address %></span>.
+    </p>
+  </div>
+
+  <% unless Current.user.email_confirmed? %>
+    <p class="mb-6 bg-warning-bg border-l-4 border-warning-text p-4 text-sm text-ink">
+      Confirm your email address to start receiving notification emails.
+    </p>
+  <% end %>
+
+  <%= form_with url: settings_notifications_path, method: :patch, scope: :email do |form| %>
+    <fieldset class="border-t border-rule">
+      <legend class="sr-only">Email me about</legend>
+      <% NotificationPreferences::TYPES.each do |type| %>
+        <div class="border-b border-rule py-4 flex items-start gap-3">
+          <%= form.check_box type.key, { checked: @preferences[type.key], id: "email_#{type.key}",
+                aria: { describedby: "email_#{type.key}_hint" },
+                class: "mt-1 w-6 h-6 shrink-0 accent-action cursor-pointer focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" }, "1", "0" %>
+          <div class="min-w-0">
+            <%= form.label type.key, type.label, for: "email_#{type.key}", class: "font-medium text-ink cursor-pointer" %>
+            <p id="email_<%= type.key %>_hint" class="text-sm text-muted"><%= type.description %></p>
+          </div>
+        </div>
+      <% end %>
+    </fieldset>
+
+    <div class="mt-8">
+      <%= form.submit "Save email settings",
+            class: "min-h-[44px] px-6 py-2 bg-action text-white border-0 rounded-none cursor-pointer font-medium text-base hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" %>
+    </div>
+  <% end %>
+
+  <p class="mt-10">
+    <%= link_to "Back to settings", settings_sessions_path, class: "text-action hover:underline font-medium" %>
+  </p>
+</div>
