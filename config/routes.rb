@@ -85,6 +85,9 @@ Rails.application.routes.draw do
       match "*path", to: "base#not_found", via: :all, as: :not_found
     end
   end
+  # Hotwire Native path configuration (public; ios_v1 and android_v1).
+  get "configurations/:platform", to: "configurations#show", as: :hotwire_native_configuration,
+    format: true, constraints: { platform: /(ios|android)_v1/, format: "json" }
   get "up" => "rails/health#show", as: :rails_health_check
   root "pages#home"
 end

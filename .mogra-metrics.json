@@ -1,27 +1,27 @@
 {
   "schemaVersion": 1,
   "provider": "claude-code-local",
-  "generatedAt": "2026-11-29T03:30:35.522Z",
+  "generatedAt": "2026-11-29T03:39:37.268Z",
   "totals": {
     "calls": 1,
-    "turns": 35,
-    "inputTokens": 52,
-    "outputTokens": 14403,
-    "costUsdEquivalent": 0.4983335,
-    "elapsedMs": 144991
+    "turns": 16,
+    "inputTokens": 24,
+    "outputTokens": 10146,
+    "costUsdEquivalent": 0.3117096,
+    "elapsedMs": 82381
   },
   "calls": [
     {
       "phase": "incremental-build",
-      "timestamp": "2026-11-29T03:30:08.149Z",
+      "timestamp": "2026-11-29T03:39:08.848Z",
       "provider": "claude-code",
       "model": "sonnet",
-      "costUsd": 0.4983335,
-      "turns": 35,
-      "inputTokens": 52,
-      "outputTokens": 14403,
-      "cacheReadTokens": 1577675,
-      "elapsedMs": 144991
+      "costUsd": 0.3117096,
+      "turns": 16,
+      "inputTokens": 24,
+      "outputTokens": 10146,
+      "cacheReadTokens": 616616,
+      "elapsedMs": 82381
     }
   ]
 }
