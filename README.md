@@ -42,5 +42,29 @@ gh secret set GEMINI_API_KEY -R rajeevkannav/JumpStart_Pro_Plus
 2. **Railway:** **New Project → Deploy from GitHub repo** → this repo.
 3. Service **Variables:** `DATABASE_URL` (Neon string), `RAILS_MASTER_KEY`, `PORT=80`, `DEMO_EMAIL`, `DEMO_PASSWORD`.
 
+### 4. Billing with Stripe (test mode only, optional)
+Billing stays off, and every billing page and the webhook endpoint answer 404, until **test-mode** keys are set. Live keys (`pk_live_`/`sk_live_`) are refused: billing stays off and the log says so in one line.
+
+| Variable | Value |
+| :--- | :--- |
+| `STRIPE_PUBLIC_KEY` | Stripe **test** publishable key (`pk_test_…`) |
+| `STRIPE_SECRET_KEY` | Stripe **test** secret key (`sk_test_…`) |
+| `STRIPE_PRICE_PRO_MONTHLY`, `STRIPE_PRICE_PRO_YEARLY` | Test-mode price ids (`price_…`); a plan without one is hidden |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret of the webhook endpoint below (`whsec_…`) |
+
+**Webhook endpoint** (keeps subscriptions in sync when they renew, fail, or are cancelled in Stripe):
+1. In the Stripe Dashboard, switch on **Test mode**, then open **Developers → Webhooks → Add endpoint**.
+2. **Endpoint URL:** `https://<your Railway domain>/pay/webhooks/stripe`.
+3. **Events to send:** `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_succeeded`, `invoice.payment_failed`.
+4. After saving, click **Reveal** under **Signing secret** and copy the `whsec_…` value.
+5. In Railway, open the service → **Variables** → add `STRIPE_WEBHOOK_SECRET` with that value. Railway redeploys the service.
+6. Back in Stripe, use **Send test webhook** (or `stripe trigger customer.subscription.updated` with the Stripe CLI) and check that the delivery shows `200`.
+
+How it behaves:
+- A request without a valid `Stripe-Signature` for `STRIPE_WEBHOOK_SECRET` gets `400` and changes nothing. With no secret set, the endpoint returns `404`.
+- Each event is stored (`Pay::Webhook`, plus a `stripe_events` row keyed by the Stripe event id) before a background job applies it. Active Job runs in-process here, so if the app sleeps or restarts before the job runs, the event is applied when Stripe re-delivers it or when the next webhook arrives. The same event twice changes nothing, and an older event that arrives after a newer one is skipped.
+- A cancelled subscription keeps its plan until the paid period ends, then the account is back on **Free**. A failed renewal shows the owner a "Payment failed" banner on the billing page until a payment succeeds.
+- For local testing, run `stripe listen --forward-to localhost:3000/pay/webhooks/stripe` and set `STRIPE_WEBHOOK_SECRET` to the secret it prints.
+
 ## License
 [MIT](LICENSE)

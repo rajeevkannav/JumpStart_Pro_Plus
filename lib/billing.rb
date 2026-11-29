@@ -12,6 +12,8 @@
 module Billing
   PUBLIC_KEY_ENV = "STRIPE_PUBLIC_KEY".freeze
   SECRET_KEY_ENV = "STRIPE_SECRET_KEY".freeze
+  # Signing secret (whsec_...) of the test-mode webhook endpoint in Stripe.
+  WEBHOOK_SECRET_ENV = "STRIPE_WEBHOOK_SECRET".freeze
   TEST_PUBLIC_PREFIX = "pk_test_".freeze
   TEST_SECRET_PREFIX = "sk_test_".freeze
   LIVE_PREFIXES = %w[ pk_live_ sk_live_ rk_live_ ].freeze
@@ -40,6 +42,16 @@ module Billing
   # True when either key is a live-mode key (billing then stays off).
   def live_keys?
     [ public_key, secret_key ].compact.any? { |key| key.start_with?(*LIVE_PREFIXES) }
+  end
+
+  # The webhook endpoint answers only while billing is on and a signing
+  # secret is set (otherwise 404).
+  def webhooks_enabled?
+    enabled? && webhook_secret.present?
+  end
+
+  def webhook_secret
+    ENV[WEBHOOK_SECRET_ENV].presence
   end
 
   def public_key

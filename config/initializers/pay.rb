@@ -6,6 +6,9 @@ require Rails.root.join("lib/billing").to_s
 #   keys). Otherwise Pay has no processor and nothing reaches Stripe.
 # - Pay's engine routes (/pay) aren't mounted; billing pages live under
 #   /accounts/:account_id/billing and answer 404 while billing is off.
+#   Stripe webhooks arrive at Pay's path, POST /pay/webhooks/stripe, served by
+#   StripeWebhooksController (verified with STRIPE_WEBHOOK_SECRET, stored as a
+#   Pay::Webhook, then applied by StripeWebhookHandler).
 # - Tests use Pay's fake processor (set_payment_processor :fake_processor,
 #   allow_fake: true), which never calls Stripe.
 
@@ -17,6 +20,10 @@ module BillingStripeCredentials
 
   def public_key
     Billing.public_key if Billing.enabled?
+  end
+
+  def signing_secret
+    Billing.webhook_secret if Billing.enabled?
   end
 end
 Pay::Stripe.extend(BillingStripeCredentials)

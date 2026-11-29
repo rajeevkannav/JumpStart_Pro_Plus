@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_090003) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -46,6 +46,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_090003) do
     t.bigint "owner_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "payment_failed_at"
     t.index ["owner_id"], name: "index_accounts_on_owner_id"
     t.index ["owner_id"], name: "index_accounts_on_owner_id_personal", unique: true, where: "(personal = true)"
   end
@@ -351,6 +352,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_090003) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "stripe_events", force: :cascade do |t|
+    t.string "stripe_event_id", null: false
+    t.string "event_type", null: false
+    t.string "ordering_key"
+    t.datetime "stripe_created_at", null: false
+    t.bigint "pay_webhook_id"
+    t.datetime "processed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ordering_key", "stripe_created_at"], name: "index_stripe_events_on_ordering_key_and_stripe_created_at"
+    t.index ["pay_webhook_id"], name: "index_stripe_events_on_pay_webhook_id"
+    t.index ["processed_at"], name: "index_stripe_events_on_processed_at"
+    t.index ["stripe_event_id"], name: "index_stripe_events_on_stripe_event_id", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email_address", null: false
     t.string "password_digest"
@@ -386,4 +402,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_090003) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "stripe_events", "pay_webhooks", on_delete: :nullify
 end
