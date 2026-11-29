@@ -20,7 +20,7 @@
           <article class="flex flex-wrap items-start justify-between gap-4 min-w-0">
             <div class="min-w-0 flex-1">
               <p class="flex flex-wrap items-center gap-3 text-xs uppercase tracking-widest text-muted font-medium">
-                <span class="text-ink break-all"><%= notification.account&.name %></span>
+                <span class="text-ink break-all"><%= notification.context_name %></span>
                 <time datetime="<%= notification.created_at.iso8601 %>"><%= time_ago_in_words(notification.created_at) %> ago</time>
                 <% if notification.unread? %>
                   <span class="text-action">Unread</span>

@@ -63,10 +63,19 @@ class ApplicationNotifier < Noticed::Event
     where(type: name).where("noticed_events.params ->> ? = ?", key.to_s, value.to_s).exists?
   end
 
+  # Notifiers about the whole app rather than an account. Their events
+  # have no record and are visible only to staff (User#visible_notifications).
+  STAFF_NOTIFIERS = %w[ DatabaseSizeNotifier ].freeze
+
   notification_methods do
     # The account this notification is about (the event's record).
     def account
       record if record.is_a?(Account)
+    end
+
+    # The label shown above the message (the account's name by default).
+    def context_name
+      account&.name
     end
 
     # One sentence shown in the bell dropdown and on /notifications.

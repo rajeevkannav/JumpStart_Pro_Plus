@@ -13,6 +13,9 @@ module Staff
       @team_account_count = Account.where(personal: false).count
       @pending_invitation_count = AccountInvitation.pending.count
       @recent_users = User.active.order(created_at: :desc, id: :desc).limit(RECENT_USERS_LIMIT)
+      @database_size_bytes = DatabaseStats.size_bytes
+      @database_warn_bytes = DatabaseStats.warn_threshold_bytes
+      @largest_tables = DatabaseStats.largest_tables
     end
   end
 end
