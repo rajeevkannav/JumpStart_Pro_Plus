@@ -14,7 +14,10 @@ module RequireSudo
   end
 
   private
+    # Staff impersonating a user can never confirm sudo (they'd need the
+    # user's password), so they aren't even offered the prompt.
     def enforce_sudo
+      return refuse_while_impersonating if Current.session&.impersonated?
       return if Current.session&.sudo?
 
       redirect_to new_sudo_path(return_to: sudo_return_to)

@@ -44,6 +44,9 @@
       </header>
     <% end %>
 
+    <%# Also inside the native apps: staff must always see they're acting as someone else. %>
+    <%= render "shared/impersonation_banner" if impersonating? %>
+
     <% if authenticated? && !Current.user.email_confirmed? %>
       <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 w-full box-border">
         <div class="bg-[#fff7e0] text-[#8a5a00] border-l-4 border-[#8a5a00] p-4 text-sm font-medium flex flex-wrap items-center justify-between gap-2">

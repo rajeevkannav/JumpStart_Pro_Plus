@@ -25,8 +25,10 @@ module Authentication
       Current.session ||= find_session_by_cookie
     end
 
-    def find_session_by_cookie
-      Session.find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
+    # An expired impersonation is never resumed (Impersonation ends it).
+    def find_session_by_cookie(include_expired: false)
+      found = Session.find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
+      found if found && (include_expired || !found.impersonation_expired?)
     end
 
     def request_authentication
@@ -39,6 +41,7 @@ module Authentication
     end
 
     def start_new_session_for(user)
+      session.delete(:impersonator_session_id)
       user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
         Current.session = session
         cookies.signed.permanent[:session_id] = { value: session.id, httponly: true, same_site: :lax }

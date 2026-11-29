@@ -31,8 +31,17 @@ class SessionsController < ApplicationController
     end
   end
 
+  # Signing out of an impersonated session stops the impersonation and
+  # returns the staff member to their own session.
   def destroy
-    terminate_session
+    if Current.session.impersonated?
+      target = Current.session.user
+      if end_impersonation(Current.session, action: "impersonation.stop")
+        return redirect_to(staff_user_path(target), notice: "You stopped impersonating #{target.email_address}.", status: :see_other)
+      end
+    else
+      terminate_session
+    end
     redirect_to new_session_path
   end
 end

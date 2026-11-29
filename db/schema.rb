@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -226,7 +226,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_150000) do
     t.datetime "updated_at", null: false
     t.datetime "sudo_at"
     t.bigint "account_id"
+    t.bigint "impersonator_id"
+    t.datetime "impersonation_expires_at"
     t.index ["account_id"], name: "index_sessions_on_account_id"
+    t.index ["impersonator_id"], name: "index_sessions_on_impersonator_id"
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
@@ -459,6 +462,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_150000) do
   add_foreign_key "recovery_codes", "users"
   add_foreign_key "sessions", "accounts", on_delete: :nullify
   add_foreign_key "sessions", "users"
+  add_foreign_key "sessions", "users", column: "impersonator_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

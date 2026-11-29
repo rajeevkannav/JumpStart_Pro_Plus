@@ -27,7 +27,10 @@ class OmniauthCallbacksController < ApplicationController
   def create
     connection = ConnectedAccount.find_by(provider: @auth.provider.to_s, uid: @auth.uid.to_s)
 
-    if authenticated?
+    if impersonating?
+      # Neither confirming (sudo) nor connecting an identity while impersonating.
+      refuse_while_impersonating
+    elsif authenticated?
       connect_or_confirm(connection)
     elsif connection
       sign_in_with(connection.user)
