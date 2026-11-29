@@ -53,4 +53,40 @@ class SessionTest < ActiveSupport::TestCase
     session.update_column(:account_id, accounts(:globex).id)
     assert_equal accounts(:one_personal), session.reload.current_account
   end
+
+  def start_impersonation
+    Session.start_impersonation!(user: @user, impersonator: users(:two), user_agent: "Test", ip_address: "127.0.0.1")
+  end
+
+  test "an impersonation lasts 30 minutes and is never in sudo mode" do
+    session = start_impersonation
+    assert session.impersonated?
+    assert_nil session.sudo_at
+    assert_not session.sudo?
+    assert_not session.sudo!
+    assert_nil session.reload.sudo_at
+
+    session.update_column(:sudo_at, Time.current)
+    assert_not session.sudo?
+
+    travel 29.minutes
+    assert_not session.impersonation_expired?
+    travel 2.minutes
+    assert session.impersonation_expired?
+  end
+
+  test "an impersonation needs an expiry" do
+    session = @user.sessions.build(impersonator: users(:two))
+    assert_not session.valid?
+    assert session.errors.added?(:impersonation_expires_at, :blank)
+  end
+
+  test "ordinary sessions are not impersonated and never expire" do
+    session = @user.sessions.create!
+    assert_not session.impersonated?
+    travel 1.year
+    assert_not session.impersonation_expired?
+    assert_includes Session.not_impersonated, session
+    assert_not_includes Session.not_impersonated, start_impersonation
+  end
 end

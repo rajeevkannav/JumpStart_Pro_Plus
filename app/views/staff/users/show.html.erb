@@ -45,5 +45,24 @@
     <% end %>
   </section>
 
+  <section class="mt-12" aria-labelledby="user-impersonation-heading">
+    <h2 id="user-impersonation-heading" class="font-serif text-2xl text-ink font-normal">Impersonate</h2>
+    <% if @user == Current.user %>
+      <p class="mt-4 text-muted">You can't impersonate yourself.</p>
+    <% elsif @user.staff? %>
+      <p class="mt-4 text-muted">Staff can't be impersonated.</p>
+    <% elsif @user.deleted? %>
+      <p class="mt-4 text-muted">Deleted users can't be impersonated.</p>
+    <% else %>
+      <p class="mt-4 text-muted">
+        Sign in as this user for up to <%= (Session::IMPERSONATION_DURATION / 1.minute).to_i %> minutes to see what they see.
+        Sensitive settings stay unavailable, and starting and stopping are recorded in the audit log. Requires confirming your password.
+      </p>
+      <%= button_to "Impersonate #{@user.email_address}", staff_user_impersonation_path(@user), method: :post,
+            form: { class: "mt-4" },
+            class: "min-h-[44px] px-4 py-2 bg-action text-white border-0 rounded-none cursor-pointer font-medium text-base break-all hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action" %>
+    <% end %>
+  </section>
+
   <p class="mt-8"><%= link_to "Back to users", staff_users_path, class: "text-action hover:underline font-medium" %></p>
 </div>

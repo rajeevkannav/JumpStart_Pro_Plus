@@ -65,9 +65,14 @@ Rails.application.routes.draw do
   namespace :staff do
     resources :announcements, only: %i[ index new create edit update destroy ]
     # Read-only user directory and the append-only staff audit log.
-    resources :users, only: %i[ index show ]
+    resources :users, only: %i[ index show ] do
+      # Start acting as this user (staff, sudo; not yourself, staff or deleted users).
+      resource :impersonation, only: :create
+    end
     get "audit", to: "audit_events#index", as: :audit_events
   end
+  # Stop impersonating (only inside an impersonated session; otherwise 404).
+  resource :impersonation, only: :destroy
   # Published announcements for signed-in users; visiting marks them read.
   get "whats_new", to: "whats_new#show", as: :whats_new
   # The signed-in user's own in-app notifications (others' are a 404).
