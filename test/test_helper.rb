@@ -4,6 +4,9 @@ require "rails/test_help"
 require_relative "test_helpers/password_test_helper"
 require_relative "test_helpers/session_test_helper"
 require_relative "test_helpers/two_factor_test_helper"
+require_relative "test_helpers/omniauth_test_helper"
+
+OmniAuth.config.test_mode = true
 
 ActiveRecord::FixtureSet.context_class.include PasswordTestHelper
 

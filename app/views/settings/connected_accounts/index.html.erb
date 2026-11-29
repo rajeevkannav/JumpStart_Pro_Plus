@@ -1,0 +1,46 @@
+<div class="max-w-md mx-auto w-full box-border min-w-0">
+  <div class="mb-8">
+    <p class="text-xs uppercase tracking-widest text-muted font-medium mb-1">Account Security</p>
+    <h1 class="font-serif text-3xl text-ink font-normal">Connected accounts</h1>
+    <p class="mt-3 text-muted">Sign in with GitHub or Google instead of a password. Disconnecting requires confirming it's you.</p>
+  </div>
+
+  <% if @connected_accounts.any? %>
+    <ul role="list" class="border-t border-rule">
+      <% @connected_accounts.each do |connected_account| %>
+        <li id="<%= dom_id(connected_account) %>" class="border-b border-rule py-4 flex flex-wrap items-center justify-between gap-4">
+          <div class="min-w-0">
+            <p class="font-medium text-ink"><%= connected_account.provider_name %></p>
+            <p class="text-sm text-muted break-words">
+              <%= connected_account.email.presence || "No email shared" %> &middot; Connected
+              <time datetime="<%= connected_account.created_at.iso8601 %>"><%= l(connected_account.created_at.to_date, format: :long) %></time>
+            </p>
+          </div>
+          <%= button_to "Disconnect", settings_connected_account_path(connected_account), method: :delete,
+                aria: { label: "Disconnect #{connected_account.provider_name}" },
+                class: "min-h-[44px] px-4 py-2 bg-paper text-danger border border-danger rounded-none cursor-pointer font-medium text-sm hover:bg-mist focus-visible:outline-2 focus-visible:outline-action" %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="border-y border-rule py-4 text-muted">You haven't connected any accounts yet.</p>
+  <% end %>
+
+  <% unless Current.user.password_set? %>
+    <p class="mt-6 bg-warning-bg border-l-4 border-warning-text p-4 text-sm text-ink">
+      You don't have a password. Keep at least one account connected, or set a password with
+      <%= link_to "Forgot password?", new_password_path, class: "text-action underline hover:no-underline font-medium" %>
+    </p>
+  <% end %>
+
+  <% if @available_providers.any? %>
+    <section class="mt-10" aria-labelledby="connect-heading">
+      <h2 id="connect-heading" class="font-serif text-2xl text-ink font-normal mb-4">Connect another account</h2>
+      <%= render "shared/oauth_buttons", providers: @available_providers, label: "Connect", origin: settings_connected_accounts_path %>
+    </section>
+  <% end %>
+
+  <p class="mt-10">
+    <%= link_to "Back to settings", settings_sessions_path, class: "text-action hover:underline font-medium" %>
+  </p>
+</div>

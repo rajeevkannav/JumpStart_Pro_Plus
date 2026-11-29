@@ -23,6 +23,12 @@
     </div>
   <% end %>
 
+  <% if OauthProviders.enabled.any? %>
+    <div class="mt-8 pt-6 border-t border-rule">
+      <%= render "shared/oauth_buttons", providers: OauthProviders.enabled, label: "Continue with", heading: "Or" %>
+    </div>
+  <% end %>
+
   <div class="mt-8 pt-6 border-t border-rule text-sm text-muted">
     Don't have an account? <%= link_to "Sign up", new_registration_path, class: "text-action hover:underline font-medium" %>
   </div>
