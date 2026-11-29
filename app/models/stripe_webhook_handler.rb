@@ -6,6 +6,7 @@
 #   customer.subscription.updated     from the subscription in the event
 #   customer.subscription.deleted
 #   invoice.payment_failed          flags the account (billing page banner)
+#                                     and notifies its owner (once per invoice)
 #   invoice.payment_succeeded       clears that flag
 #   charge.succeeded                creates or updates the Pay::Charge
 #   charge.failed                     (listed under "Invoices" on the
@@ -88,6 +89,7 @@ class StripeWebhookHandler
       return if subscription.nil? || subscription.status == "incomplete"
 
       customer.owner.update!(payment_failed_at: failed_at)
+      PaymentFailedNotifier.notify_owner(customer.owner, invoice_id: invoice.id)
     end
 
     def payment_succeeded(invoice)

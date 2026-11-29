@@ -1,0 +1,42 @@
+<div class="w-full min-w-0">
+  <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div class="min-w-0">
+      <p class="text-xs uppercase tracking-widest text-muted font-medium mb-1">Inbox</p>
+      <h1 class="font-serif text-3xl text-ink font-normal">Notifications</h1>
+      <p class="mt-3 text-muted">Invitations, role changes and billing updates for your accounts.</p>
+    </div>
+    <% if @notifications.any?(&:unread?) %>
+      <%= button_to "Mark all as read", mark_all_read_notifications_path, method: :patch,
+            class: "min-h-[44px] px-4 border border-ink bg-paper text-ink font-medium text-sm cursor-pointer hover:bg-mist focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" %>
+    <% end %>
+  </div>
+
+  <% if @notifications.any? %>
+    <ul role="list" class="border-t border-rule">
+      <% @notifications.each do |notification| %>
+        <li id="notification-<%= notification.id %>" class="border-b border-rule py-6 <%= notification.unread? ? "border-l-4 border-l-action pl-4" : "pl-5" %>">
+          <article class="flex flex-wrap items-start justify-between gap-4 min-w-0">
+            <div class="min-w-0 flex-1">
+              <p class="flex flex-wrap items-center gap-3 text-xs uppercase tracking-widest text-muted font-medium">
+                <span class="text-ink break-all"><%= notification.account&.name %></span>
+                <time datetime="<%= notification.created_at.iso8601 %>"><%= time_ago_in_words(notification.created_at) %> ago</time>
+                <% if notification.unread? %>
+                  <span class="text-action">Unread</span>
+                <% end %>
+              </p>
+              <p class="mt-2 text-ink break-words"><%= link_to notification.message, notification.url, class: "text-action hover:underline focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" %></p>
+            </div>
+            <% if notification.unread? %>
+              <%= button_to notification_path(notification), method: :patch,
+                    class: "min-h-[44px] px-4 border border-ink bg-paper text-ink text-sm cursor-pointer hover:bg-mist focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" do %>
+                Mark as read<span class="sr-only">: <%= notification.message %></span>
+              <% end %>
+            <% end %>
+          </article>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="border-t border-b border-rule py-4 text-muted">You have no notifications.</p>
+  <% end %>
+</div>

@@ -42,8 +42,9 @@ class AccountInvitation < ApplicationRecord
     user.present? && user.email_address == email_address
   end
 
-  # Adds the user as a member (keeping an existing role) and marks the
-  # invitation used. Returns false if it can no longer be accepted.
+  # Adds the user as a member (keeping an existing role), marks the
+  # invitation used and notifies the inviter (InvitationAcceptedNotifier).
+  # Returns false if it can no longer be accepted.
   def accept!(user)
     transaction do
       lock!
@@ -51,6 +52,8 @@ class AccountInvitation < ApplicationRecord
 
       account.account_users.find_or_create_by!(user: user) { |membership| membership.role = "member" }
       update!(accepted_at: Time.current)
+      InvitationAcceptedNotifier.notify_inviter(self, member: user)
+      true
     end
   end
 

@@ -9,6 +9,8 @@ class User < ApplicationRecord
   has_many :owned_accounts, class_name: "Account", foreign_key: :owner_id, inverse_of: :owner
   has_one :personal_account, -> { where(personal: true) }, class_name: "Account", foreign_key: :owner_id, inverse_of: :owner
   has_many :recovery_codes, dependent: :delete_all
+  # In-app notifications (Noticed); read them through #visible_notifications.
+  has_many :notifications, class_name: "Noticed::Notification", as: :recipient, dependent: :delete_all
 
   OTP_ISSUER = "JumpStart Pro Plus".freeze
   # Accept the previous and next 30-second step to allow for clock drift.
@@ -61,6 +63,13 @@ class User < ApplicationRecord
       user.connected_accounts.create!(provider: provider, uid: uid, email: email)
       user
     end
+  end
+
+  # This user's notifications about accounts they still belong to. The
+  # notifications page and the bell only read through here, so nobody sees
+  # another user's notifications, or ones about an account they've left.
+  def visible_notifications
+    notifications.joins(:event).where(noticed_events: { record_type: "Account", record_id: account_users.select(:account_id) })
   end
 
   def password_set?

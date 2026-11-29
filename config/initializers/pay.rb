@@ -38,6 +38,12 @@ Pay.setup do |config|
   config.send_emails = false
 end
 
+# Notify the account owner when a subscription starts, however it was
+# synced (checkout return page or webhook). See SubscriptionStartedNotifier.
+ActiveSupport.on_load(:pay_subscription) do
+  after_commit -> { SubscriptionStartedNotifier.notify_if_started(self) }, on: %i[ create update ]
+end
+
 Rails.application.config.after_initialize do
   Billing.warn_about_live_keys
 end

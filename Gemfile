@@ -50,3 +50,6 @@ gem "stripe"
 
 # Added by mogra
 gem "receipts", "~> 2.4"
+
+# Added by mogra
+gem "noticed", "~> 2.9"
