@@ -1,5 +1,6 @@
 class PasswordsController < ApplicationController
   allow_unauthenticated_access
+  allow_search_indexing only: :new
   before_action :set_user_by_token, only: %i[ edit update ]
 
   rate_limit to: 5, within: 15.minutes, only: :create, with: -> {
