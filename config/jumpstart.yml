@@ -1,0 +1,15 @@
+# Non-secret app defaults, read by Jumpstart::Config
+# (app/models/jumpstart/config.rb) and shown on /staff/config.
+#
+# Never put keys, tokens or passwords here: secrets come from environment
+# variables only (set them on Railway).
+app_name: JumpStart Pro Plus
+support_email: support@example.com
+# Placeholder: trials aren't offered yet.
+trial_days: 14
+# Feature switches (true/false).
+features:
+  announcements: true
+  notifications: true
+  api: true
+  hotwire_native: true
