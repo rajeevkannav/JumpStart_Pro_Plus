@@ -1,3 +1,9 @@
+# Written against solid_cable 4.1.0 (see Gemfile.lock). This patch reads
+# Solid Cable's private state (@listener, and the listener's @sync and
+# @subscribers), so after any solid_cable update run the guard test:
+#   bin/rails test test/lib/solid_cable_idle_guard_test.rb
+# If it fails, the patch no longer stops polling and must be updated.
+#
 # Keep Solid Cable from polling the database while nobody is connected.
 #
 # Out of the box, Solid Cable starts one listener thread on the first
