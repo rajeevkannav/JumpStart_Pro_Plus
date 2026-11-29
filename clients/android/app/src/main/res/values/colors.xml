@@ -4,4 +4,5 @@
     <color name="action">#FF2251FF</color>
     <color name="accent">#FF00A9F4</color>
     <color name="paper">#FFFFFFFF</color>
+    <color name="muted">#FF4B5A66</color>
 </resources>

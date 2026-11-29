@@ -16,6 +16,12 @@ class AppUrls(baseUrl: String) {
     /** The server-side Hotwire Native path configuration for Android. */
     val pathConfigurationUrl: String = "${this.baseUrl}$PATH_CONFIGURATION_PATH"
 
+    /** An absolute URL on the web app for an absolute [path] such as `/account`. */
+    fun urlFor(path: String): String {
+        require(path.startsWith("/")) { "Path must start with '/': '$path'" }
+        return "$baseUrl$path"
+    }
+
     companion object {
         const val PATH_CONFIGURATION_PATH = "/configurations/android_v1.json"
 

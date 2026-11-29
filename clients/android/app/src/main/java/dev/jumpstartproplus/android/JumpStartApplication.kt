@@ -3,6 +3,9 @@ package dev.jumpstartproplus.android
 import android.app.Application
 import dev.hotwire.core.config.Hotwire
 import dev.hotwire.core.turbo.config.PathConfiguration
+import dev.hotwire.navigation.config.defaultFragmentDestination
+import dev.hotwire.navigation.config.registerFragmentDestinations
+import dev.hotwire.navigation.config.registerRouteDecisionHandlers
 
 class JumpStartApplication : Application() {
 
@@ -20,6 +23,17 @@ class JumpStartApplication : Application() {
                 remoteFileUrl = AppUrls.current.pathConfigurationUrl
             )
         )
+
+        // Our web screens show a native error screen with "Try again".
+        Hotwire.registerFragmentDestinations(
+            WebFragment::class,
+            WebBottomSheetFragment::class
+        )
+        Hotwire.defaultFragmentDestination = WebFragment::class
+
+        // App pages stay in the WebView; other hosts and `open_externally`
+        // paths open in Custom Tabs; mailto:/tel: links go to the system.
+        Hotwire.registerRouteDecisionHandlers(LinkRouteDecisionHandler())
 
         Hotwire.config.debugLoggingEnabled = BuildConfig.DEBUG
         Hotwire.config.webViewDebuggingEnabled = BuildConfig.DEBUG
