@@ -18,6 +18,14 @@
             <% if authenticated? %>
               <span class="text-mist text-xs sm:text-sm truncate max-w-[160px] sm:max-w-xs"><%= Current.user.email_address %></span>
               <%= render "shared/account_switcher" if Current.account %>
+              <% unread_announcements = Announcement.unread_by?(Current.user) %>
+              <%= link_to whats_new_path, id: "whats-new-link", class: "inline-flex items-center gap-1.5 text-white hover:text-mist font-medium no-underline hover:underline text-xs sm:text-sm" do %>
+                <span>What's New</span>
+                <% if unread_announcements %>
+                  <span class="inline-block w-2 h-2 rounded-full bg-accent forced-colors:bg-[CanvasText]" aria-hidden="true" data-unread-dot></span>
+                  <span class="sr-only">(unread announcements)</span>
+                <% end %>
+              <% end %>
               <%= link_to "Sessions", settings_sessions_path, class: "text-white hover:text-mist font-medium no-underline hover:underline text-xs sm:text-sm" %>
               <% if staff? %>
                 <%= link_to "Staff", staff_dashboard_path, class: "text-white hover:text-mist font-medium no-underline hover:underline text-xs sm:text-sm" %>

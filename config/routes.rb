@@ -56,6 +56,12 @@ Rails.application.routes.draw do
   end
   # App-wide dashboard for staff only (everyone else gets a 404).
   get "staff", to: "staff/dashboard#show", as: :staff_dashboard
+  # Staff write the app-wide "What's New" feed (everyone else gets a 404).
+  namespace :staff do
+    resources :announcements, only: %i[ index new create edit update destroy ]
+  end
+  # Published announcements for signed-in users; visiting marks them read.
+  get "whats_new", to: "whats_new#show", as: :whats_new
   # Stripe webhooks (signed with STRIPE_WEBHOOK_SECRET; 404 while billing is
   # off or no secret is set). Pay's path; Pay's engine itself isn't mounted.
   post "pay/webhooks/stripe", to: "stripe_webhooks#create", as: :stripe_webhook
