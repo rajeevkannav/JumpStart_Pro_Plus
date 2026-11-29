@@ -1,12 +1,12 @@
-<% content_for :title, "Your accounts" %>
+<% content_for :title, t(".title") %>
 <div class="w-full min-w-0">
   <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
     <div class="min-w-0">
-      <p class="text-xs uppercase tracking-widest text-muted font-medium mb-1">Accounts</p>
-      <h1 class="font-serif text-3xl text-ink font-normal">Your accounts</h1>
-      <p class="mt-3 text-muted">Every account you belong to. Your personal account is created for you and can't be shared or deleted.</p>
+      <p class="text-xs uppercase tracking-widest text-muted font-medium mb-1"><%= t(".eyebrow") %></p>
+      <h1 class="font-serif text-3xl text-ink font-normal"><%= t(".heading") %></h1>
+      <p class="mt-3 text-muted"><%= t(".intro") %></p>
     </div>
-    <%= link_to "New team account", new_account_path, class: "inline-flex items-center justify-center min-h-[44px] px-4 py-2 bg-action hover:bg-action-hover text-white font-medium rounded-none no-underline text-sm focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" %>
+    <%= link_to t(".new_team_account"), new_account_path, class: "inline-flex items-center justify-center min-h-[44px] px-4 py-2 bg-action hover:bg-action-hover text-white font-medium rounded-none no-underline text-sm focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" %>
   </div>
 
   <ul role="list" class="border-t border-rule">
@@ -15,16 +15,16 @@
         <div class="min-w-0">
           <%= link_to account.name, account, class: "font-medium text-action hover:underline break-all" %>
           <p class="text-sm text-muted">
-            <%= account.personal? ? "Personal" : "Shared" %> &middot;
-            <%= account.owner?(Current.user) ? "Owner" : account.membership_role.to_s.capitalize %>
+            <%= account.personal? ? t(".personal") : t(".shared") %> &middot;
+            <%= role_name(account.owner?(Current.user) ? "owner" : account.membership_role) %>
             <% if account == Current.account %>
-              &middot; <span class="text-success font-medium">Current</span>
+              &middot; <span class="text-success font-medium"><%= t(".current") %></span>
             <% end %>
           </p>
         </div>
         <% unless account == Current.account %>
-          <%= button_to "Switch", account_switch_path(account),
-                aria: { label: "Switch to #{account.name}" },
+          <%= button_to t(".switch"), account_switch_path(account),
+                aria: { label: t(".switch_label", account: account.name) },
                 class: "min-h-[44px] px-4 py-2 bg-paper border border-ink text-ink rounded-none cursor-pointer font-medium text-sm hover:bg-mist focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" %>
         <% end %>
       </li>

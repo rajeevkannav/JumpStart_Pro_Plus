@@ -1,31 +1,31 @@
-<% content_for :title, "Billing" %>
+<% content_for :title, t(".title") %>
+<% billing_email = tag.span(@account.email, class: "text-ink break-all") %>
 <div class="w-full min-w-0">
   <div class="mb-8">
     <p class="text-xs uppercase tracking-widest text-muted font-medium mb-1 break-all"><%= @account.name %></p>
-    <h1 class="font-serif text-3xl text-ink font-normal">Billing</h1>
-    <p class="mt-3 text-muted">The plan for this account. Bills go to <span class="text-ink break-all"><%= @account.email %></span>, the owner's email.</p>
+    <h1 class="font-serif text-3xl text-ink font-normal"><%= t(".heading") %></h1>
+    <p class="mt-3 text-muted"><%= t(".intro_html", email: billing_email) %></p>
   </div>
 
   <% if @account.payment_failed_at? %>
     <section aria-labelledby="payment-failed-heading" role="alert" class="mb-8 bg-white text-ink border border-rule border-l-4 border-l-danger px-4 sm:px-6 py-4">
-      <h2 id="payment-failed-heading" class="font-medium text-danger">Payment failed</h2>
+      <h2 id="payment-failed-heading" class="font-medium text-danger"><%= t(".payment_failed_heading") %></h2>
       <p class="mt-1 text-sm break-words">
-        Stripe couldn't charge the card for <%= @account.name %> on <%= billing_date(@account.payment_failed_at) %>.
-        Stripe retries automatically. If every retry fails, the subscription is cancelled and this account moves to the free plan.
+        <%= t(".payment_failed_body", account: @account.name, date: billing_date(@account.payment_failed_at)) %>
       </p>
     </section>
   <% end %>
 
   <section aria-labelledby="current-plan-heading" class="border-t-4 border-t-accent border-b border-rule bg-mist px-4 sm:px-6 py-6">
-    <h2 id="current-plan-heading" class="text-xs uppercase tracking-widest text-muted font-medium">Current plan</h2>
+    <h2 id="current-plan-heading" class="text-xs uppercase tracking-widest text-muted font-medium"><%= t(".current_plan") %></h2>
     <p class="mt-2 font-serif text-2xl text-ink font-normal"><%= @plan.name %></p>
     <dl class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div class="min-w-0">
-        <dt class="text-xs uppercase tracking-widest text-muted font-medium">Price</dt>
+        <dt class="text-xs uppercase tracking-widest text-muted font-medium"><%= t(".price") %></dt>
         <dd class="mt-1 text-ink"><%= plan_price(@plan) %></dd>
       </div>
       <div class="min-w-0">
-        <dt class="text-xs uppercase tracking-widest text-muted font-medium">Renewal</dt>
+        <dt class="text-xs uppercase tracking-widest text-muted font-medium"><%= t(".renewal") %></dt>
         <dd class="mt-1 text-ink"><%= subscription_status(@subscription) %></dd>
       </div>
     </dl>
@@ -33,20 +33,20 @@
 
   <section aria-labelledby="portal-heading" class="mt-8 flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-8">
     <div class="min-w-0 max-w-xl">
-      <h2 id="portal-heading" class="font-serif text-xl text-ink font-normal">Manage billing</h2>
-      <p class="mt-1 text-sm text-muted">Update the card, download invoices or cancel the subscription in Stripe's billing portal (test mode). You'll come back here when you're done.</p>
+      <h2 id="portal-heading" class="font-serif text-xl text-ink font-normal"><%= t(".portal_heading") %></h2>
+      <p class="mt-1 text-sm text-muted"><%= t(".portal_intro") %></p>
     </div>
-    <%= button_to "Open billing portal", account_billing_portal_path(@account),
+    <%= button_to t(".open_portal"), account_billing_portal_path(@account),
           form: { data: { turbo: false } },
           class: "inline-flex items-center justify-center min-h-[44px] px-4 py-2 border border-ink bg-white text-ink hover:bg-mist rounded-none font-medium text-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action" %>
   </section>
 
   <section aria-labelledby="plans-heading" class="mt-12">
-    <h2 id="plans-heading" class="font-serif text-2xl text-ink font-normal">Plans</h2>
+    <h2 id="plans-heading" class="font-serif text-2xl text-ink font-normal"><%= t(".plans_heading") %></h2>
     <% if @subscription %>
-      <p class="mt-2 text-muted">This account has a subscription. An account can have only one at a time.</p>
+      <p class="mt-2 text-muted"><%= t(".plans_subscribed") %></p>
     <% else %>
-      <p class="mt-2 text-muted">Choose a paid plan to subscribe with Stripe Checkout (test mode: no real card is charged).</p>
+      <p class="mt-2 text-muted"><%= t(".plans_intro") %></p>
     <% end %>
 
     <ul role="list" class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -69,15 +69,15 @@
           <% end %>
           <div class="mt-auto">
             <% if current %>
-              <p class="inline-flex items-center min-h-[44px] text-sm font-medium text-success">Your current plan</p>
+              <p class="inline-flex items-center min-h-[44px] text-sm font-medium text-success"><%= t(".current_plan_badge") %></p>
             <% elsif plan.paid? && @subscription.nil? %>
-              <%= link_to "Choose #{plan.name}", new_account_checkout_path(@account, plan: plan.id),
+              <%= link_to t(".choose_plan", plan: plan.name), new_account_checkout_path(@account, plan: plan.id),
                     data: { turbo: false },
                     class: "flex w-full items-center justify-center min-h-[44px] px-4 py-2 bg-action hover:bg-action-hover text-white rounded-none font-medium text-sm no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action" %>
             <% elsif plan.paid? %>
-              <p class="inline-flex items-center min-h-[44px] text-sm text-muted">Already subscribed</p>
+              <p class="inline-flex items-center min-h-[44px] text-sm text-muted"><%= t(".already_subscribed") %></p>
             <% else %>
-              <p class="inline-flex items-center min-h-[44px] text-sm text-muted">Applies when a subscription ends</p>
+              <p class="inline-flex items-center min-h-[44px] text-sm text-muted"><%= t(".free_plan_note") %></p>
             <% end %>
           </div>
         </li>
@@ -88,19 +88,19 @@
   <% if @support_pack_available %>
     <section aria-labelledby="support-pack-heading" class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-b border-rule py-8">
       <div class="min-w-0 max-w-xl">
-        <h2 id="support-pack-heading" class="font-serif text-2xl text-ink font-normal"><%= SupportPack::NAME %></h2>
-        <p class="mt-2 text-muted"><%= SupportPack::DESCRIPTION %> Paid with Stripe Checkout (test mode: no real card is charged).</p>
+        <h2 id="support-pack-heading" class="font-serif text-2xl text-ink font-normal"><%= t("support_pack.name") %></h2>
+        <p class="mt-2 text-muted"><%= t(".support_pack_intro", description: t("support_pack.description")) %></p>
       </div>
-      <%= link_to "Buy a support pack", new_account_support_pack_path(@account),
+      <%= link_to t(".buy_support_pack"), new_account_support_pack_path(@account),
             data: { turbo: false },
             class: "inline-flex items-center justify-center min-h-[44px] px-4 py-2 bg-action hover:bg-action-hover text-white rounded-none font-medium text-sm no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action" %>
     </section>
   <% end %>
 
   <section aria-labelledby="invoices-heading" class="mt-12">
-    <h2 id="invoices-heading" class="font-serif text-2xl text-ink font-normal">Invoices</h2>
+    <h2 id="invoices-heading" class="font-serif text-2xl text-ink font-normal"><%= t(".invoices_heading") %></h2>
     <% if @charges.any? %>
-      <p class="mt-2 text-muted">Payments for <%= @account.name %>, newest first.</p>
+      <p class="mt-2 text-muted"><%= t(".invoices_intro", account: @account.name) %></p>
       <ul role="list" class="mt-6 border-t border-rule">
         <% @charges.each do |charge| %>
           <% invoice_url = charge_invoice_url(charge) %>
@@ -108,27 +108,26 @@
             <p class="mb-2 font-medium text-ink break-words"><%= charge_description(charge) %></p>
             <dl class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 items-center">
               <div class="min-w-0">
-                <dt class="text-xs uppercase tracking-widest text-muted font-medium">Date</dt>
+                <dt class="text-xs uppercase tracking-widest text-muted font-medium"><%= t(".date") %></dt>
                 <dd class="mt-1 text-ink"><%= billing_date(charge.created_at) %></dd>
               </div>
               <div class="min-w-0">
-                <dt class="text-xs uppercase tracking-widest text-muted font-medium">Amount</dt>
+                <dt class="text-xs uppercase tracking-widest text-muted font-medium"><%= t(".amount") %></dt>
                 <dd class="mt-1 text-ink"><%= charge_amount(charge) %></dd>
               </div>
               <div class="min-w-0">
-                <dt class="text-xs uppercase tracking-widest text-muted font-medium">Status</dt>
+                <dt class="text-xs uppercase tracking-widest text-muted font-medium"><%= t(".status") %></dt>
                 <dd class="mt-1 text-ink"><%= charge_status(charge) %></dd>
               </div>
               <div class="min-w-0">
-                <dt class="sr-only">Invoice</dt>
+                <dt class="sr-only"><%= t(".invoice") %></dt>
                 <dd>
                   <% if invoice_url %>
-                    <%= link_to invoice_url, target: "_blank", rel: "noopener noreferrer",
-                          class: "inline-flex items-center min-h-[44px] text-action hover:underline font-medium" do %>
-                      View invoice<span class="sr-only"> from <%= billing_date(charge.created_at) %> (opens Stripe in a new tab)</span>
-                    <% end %>
+                    <%= link_to t(".view_invoice_html", date: billing_date(charge.created_at)), invoice_url,
+                          target: "_blank", rel: "noopener noreferrer",
+                          class: "inline-flex items-center min-h-[44px] text-action hover:underline font-medium" %>
                   <% else %>
-                    <span class="inline-flex items-center min-h-[44px] text-sm text-muted">No invoice</span>
+                    <span class="inline-flex items-center min-h-[44px] text-sm text-muted"><%= t(".no_invoice") %></span>
                   <% end %>
                 </dd>
               </div>
@@ -137,14 +136,14 @@
         <% end %>
       </ul>
     <% else %>
-      <p class="mt-2 text-muted">No invoices yet. They appear here after the first payment.</p>
+      <p class="mt-2 text-muted"><%= t(".no_invoices") %></p>
     <% end %>
   </section>
 
   <section aria-labelledby="receipts-heading" class="mt-12">
-    <h2 id="receipts-heading" class="font-serif text-2xl text-ink font-normal">Receipts</h2>
+    <h2 id="receipts-heading" class="font-serif text-2xl text-ink font-normal"><%= t(".receipts_heading") %></h2>
     <% if @receipt_charges.any? %>
-      <p class="mt-2 text-muted">A PDF receipt for each successful payment, newest first. Each one is also emailed to <span class="text-ink break-all"><%= @account.email %></span>.</p>
+      <p class="mt-2 text-muted"><%= t(".receipts_intro_html", email: billing_email) %></p>
       <ul role="list" class="mt-6 border-t border-rule">
         <% @receipt_charges.each do |charge| %>
           <li class="border-b border-rule py-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
@@ -152,19 +151,18 @@
               <p class="font-medium text-ink break-words"><%= charge_description(charge) %></p>
               <p class="text-sm text-muted"><%= billing_date(charge.created_at) %> · <%= charge_amount(charge) %></p>
             </div>
-            <%= link_to account_billing_receipt_path(@account, charge, format: :pdf), data: { turbo: false },
-                  class: "inline-flex items-center min-h-[44px] text-action hover:underline font-medium" do %>
-              Download receipt<span class="sr-only"> for <%= charge_description(charge) %> from <%= billing_date(charge.created_at) %></span> (PDF)
-            <% end %>
+            <%= link_to t(".download_receipt_html", description: charge_description(charge), date: billing_date(charge.created_at)),
+                  account_billing_receipt_path(@account, charge, format: :pdf), data: { turbo: false },
+                  class: "inline-flex items-center min-h-[44px] text-action hover:underline font-medium" %>
           </li>
         <% end %>
       </ul>
     <% else %>
-      <p class="mt-2 text-muted">No receipts yet. A receipt appears here after each successful payment.</p>
+      <p class="mt-2 text-muted"><%= t(".no_receipts") %></p>
     <% end %>
   </section>
 
   <p class="mt-12">
-    <%= link_to "Back to account", account_path(@account), class: "text-action hover:underline font-medium" %>
+    <%= link_to t(".back"), account_path(@account), class: "text-action hover:underline font-medium" %>
   </p>
 </div>

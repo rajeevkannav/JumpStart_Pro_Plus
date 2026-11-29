@@ -14,7 +14,7 @@ module Accounts
     before_action :set_account
     require_sudo
     rate_limit to: 10, within: 10.minutes, only: :create, with: -> {
-      redirect_to account_billing_path(params[:account_id]), alert: "Too many attempts to open the billing portal. Try again later."
+      redirect_to account_billing_path(params[:account_id]), alert: t("flashes.accounts.billing_portals.rate_limited")
     }
 
     def create
@@ -22,7 +22,7 @@ module Accounts
       redirect_to url, allow_other_host: true, status: :see_other
     rescue StripeBillingPortal::Error => e
       Rails.logger.warn("[Billing] Billing portal could not open for account #{@account.id}: #{e.class}")
-      redirect_to account_billing_path(@account), alert: "The billing portal couldn't open. Please try again."
+      redirect_to account_billing_path(@account), alert: t("flashes.accounts.billing_portals.failed")
     end
 
     private

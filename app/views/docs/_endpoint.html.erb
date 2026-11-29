@@ -5,13 +5,13 @@
   </h3>
   <p class="mt-2 text-ink"><%= summary %></p>
   <% if local_assigns[:auth] == false %>
-    <p class="mt-2 text-sm text-muted">No token needed.</p>
+    <p class="mt-2 text-sm text-muted"><%= t(".no_token") %></p>
   <% else %>
-    <p class="mt-2 text-sm text-muted">Requires <code class="font-mono">Authorization: Bearer jsp_…</code>.</p>
+    <p class="mt-2 text-sm text-muted"><%= t(".requires_token_html") %></p>
   <% end %>
 
   <% if local_assigns[:fields].present? %>
-    <h4 class="mt-5 text-xs uppercase tracking-widest text-muted font-medium">Parameters</h4>
+    <h4 class="mt-5 text-xs uppercase tracking-widest text-muted font-medium"><%= t(".parameters") %></h4>
     <dl class="mt-2 border-t border-rule">
       <% fields.each do |name, type, description| %>
         <div class="border-b border-rule py-2 flex flex-wrap gap-x-4 gap-y-1">
@@ -22,13 +22,13 @@
     </dl>
   <% end %>
 
-  <h4 class="mt-5 text-xs uppercase tracking-widest text-muted font-medium">Example request</h4>
+  <h4 class="mt-5 text-xs uppercase tracking-widest text-muted font-medium"><%= t(".example_request") %></h4>
   <pre class="mt-2 bg-mist border-l-4 border-accent p-4 text-sm font-mono text-ink whitespace-pre-wrap break-all max-w-full"><code><%= curl %></code></pre>
 
-  <h4 class="mt-5 text-xs uppercase tracking-widest text-muted font-medium">Example response <span class="normal-case tracking-normal font-mono text-ink"><%= status %></span></h4>
+  <h4 class="mt-5 text-xs uppercase tracking-widest text-muted font-medium"><%= t(".example_response") %> <span class="normal-case tracking-normal font-mono text-ink"><%= status %></span></h4>
   <% if response_body.present? %>
     <pre class="mt-2 bg-mist border-l-4 border-accent p-4 text-sm font-mono text-ink whitespace-pre-wrap break-all max-w-full"><code><%= response_body %></code></pre>
   <% else %>
-    <p class="mt-2 text-sm text-muted">Empty body.</p>
+    <p class="mt-2 text-sm text-muted"><%= t(".empty_body") %></p>
   <% end %>
 </section>

@@ -9,6 +9,7 @@ class ReceiptMailerTest < ActionMailer::TestCase
 
     assert_equal [ account.owner.email_address ], mail.to
     assert_equal "Your JumpStart Pro Plus receipt for $49.00", mail.subject
+    assert_equal I18n.t("receipt_mailer.receipt.subject", business: Pay.business_name, amount: "$49.00"), mail.subject
     attachment = mail.attachments.sole
     assert_equal "receipt-2026-11-02-#{charge.id}.pdf", attachment.filename
     assert_equal "application/pdf", attachment.mime_type

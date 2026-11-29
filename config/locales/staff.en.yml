@@ -1,0 +1,184 @@
+# English strings for the staff area (/staff): dashboard, users, audit log,
+# announcements, configuration, impersonation and the Jobs (Mission
+# Control) layout. See en.yml for the conventions.
+
+en:
+  staff:
+    eyebrow: "Staff"
+    back_to_dashboard: "Back to staff dashboard"
+    pager:
+      label: "Pagination"
+      previous: "Previous page"
+      next: "Next page"
+      page: "Page %{page}"
+    jobs_layout:
+      title: "Jobs - %{page} | %{app_name}"
+      nav: "Staff"
+      dashboard: "Staff dashboard"
+      audit_log: "Audit log"
+      sign_out: "Sign out"
+      footer: "Retries and discards made here are recorded in the staff audit log."
+    dashboard:
+      show:
+        title: "Staff dashboard"
+        heading: "Dashboard"
+        intro: "App-wide totals across every account. Visible to staff only."
+        tools: "Staff tools"
+        announcements: "Manage announcements"
+        users: "Users"
+        audit_log: "Audit log"
+        configuration: "Configuration"
+        jobs: "Jobs"
+        totals: "Totals"
+        total_users: "Users"
+        total_personal_accounts: "Personal accounts"
+        total_team_accounts: "Team accounts"
+        total_pending_invitations: "Pending invitations"
+        database_heading: "Database"
+        database_size: "Size"
+        database_threshold: "Warning threshold"
+        database_warning: "The database is at or above the warning threshold. Purge or archive data before it reaches the plan limit."
+        largest_tables: "Largest tables"
+        no_tables: "No tables found."
+        recent_users: "Newest users"
+        no_users: "No users yet."
+    users:
+      index:
+        title: "Users"
+        heading: "Users"
+        intro: "Every user, newest first, including deleted ones. Read-only."
+        search_label: "Email starts with"
+        search: "Search"
+        clear: "Clear"
+        staff: "Staff"
+        deleted: "Deleted"
+        joined_html: "Joined %{time}"
+        no_matches: "No users with an email starting with \"%{query}\"."
+        empty: "No users yet."
+      show:
+        title: "User %{email}"
+        eyebrow: "Staff · User"
+        details_heading: "Details"
+        created: "Created"
+        email_confirmed: "Email confirmed"
+        not_confirmed: "Not confirmed"
+        deleted: "Deleted"
+        two_factor: "Two-factor authentication"
+        staff: "Staff"
+        active_sessions: "Active sessions"
+        active_api_tokens: "Active API tokens"
+        "yes": "Yes"
+        "no": "No"
+        "on": "On"
+        "off": "Off"
+        accounts_heading: "Accounts"
+        personal: "Personal"
+        team: "Team"
+        no_accounts: "Not a member of any account."
+        impersonate_heading: "Impersonate"
+        impersonate_intro: "Sign in as this user for up to %{minutes} minutes to see what they see. Sensitive settings stay unavailable, and starting and stopping are recorded in the audit log. Requires confirming your password."
+        impersonate: "Impersonate %{email}"
+        back: "Back to users"
+    audit_events:
+      index:
+        title: "Audit log"
+        heading: "Audit log"
+        intro: "What staff have done, newest first. Entries can't be changed or deleted."
+        action_label: "Action"
+        all_actions: "All actions"
+        filter: "Filter"
+        by_html: "By %{staff}"
+        by_from_html: "By %{staff} from %{ip}"
+        metadata_key: "%{key}:"
+        empty: "No audit events yet."
+    announcements:
+      index:
+        title: "Announcements"
+        heading: "Announcements"
+        intro: "Entries for the \"What's new\" feed. Drafts are visible to staff only."
+        new: "New announcement"
+        published: "Published %{time}"
+        scheduled: "Scheduled for %{time}"
+        draft: "Draft"
+        edit: "Edit"
+        edit_label: "Edit %{title}"
+        delete: "Delete"
+        delete_label: "Delete %{title}"
+        delete_confirm: "Delete \"%{title}\"?"
+        empty: "No announcements yet."
+      new:
+        title: "New announcement"
+        heading: "New announcement"
+      edit:
+        title: "Edit announcement"
+        heading: "Edit announcement"
+      form:
+        title_label: "Title"
+        kind_label: "Kind"
+        body_label: "Body"
+        body_hint: "Plain text. Blank lines start a new paragraph; HTML is shown as typed."
+        published_at_label: "Publish at (UTC)"
+        published_at_hint: "Leave blank to keep it as a draft."
+        submit: "Save announcement"
+        cancel: "Cancel"
+    configurations:
+      show:
+        title: "Configuration"
+        heading: "Configuration"
+        intro: "What's switched on in this deployment. Only names and on/off are shown, never a value."
+        back: "Back to dashboard"
+        read_only: "This page is read-only. To change a setting, edit the service's environment variables on Railway and redeploy."
+        checks_heading: "Checks"
+        "on": "On"
+        "off": "Off"
+        defaults_heading: "Defaults"
+        defaults_intro: "Non-secret values from config/jumpstart.yml."
+        app_name: "App name"
+        support_email: "Support email"
+        trial_length: "Trial length (placeholder)"
+        trial_days:
+          one: "%{count} day"
+          other: "%{count} days"
+        feature: "Feature: %{name}"
+
+  # Names and hints of the checks on /staff/config (Jumpstart::Config.checks).
+  jumpstart_config:
+    checks:
+      billing: "Billing"
+      billing_hint: "Set %{public_key} and %{secret_key} to Stripe test-mode keys (live keys keep billing off)."
+      webhooks: "Stripe webhooks"
+      webhooks_hint: "Set %{env} to the signing secret of the Stripe webhook endpoint."
+      price: "%{name} price"
+      plan_hint: "Set %{env} to the Stripe price id of the %{plan} plan."
+      support_pack_hint: "Set %{env} to the Stripe price id of the one-time support pack."
+      oauth: "%{provider} sign-in"
+      oauth_hint: "Set %{env} from the %{provider} OAuth app."
+      email: "Email delivery"
+      email_hint: "Set RESEND_API_KEY and MAIL_FROM (a sender on a domain verified in Resend)."
+      app_host: "App host"
+      app_host_hint: "Set APP_HOST to the public host name used in email links."
+      solid_queue: "Solid Queue in Puma"
+      solid_queue_hint: "Set SOLID_QUEUE_IN_PUMA to run jobs inside the web process. Leave it off on the free tier so the app can sleep."
+      encryption: "Active Record encryption keys"
+      encryption_hint: "Set %{env}. Without them the keys are derived from secret_key_base."
+
+  announcements:
+    kinds:
+      new: "New"
+      improvement: "Improvement"
+      fix: "Fix"
+
+  flashes:
+    staff:
+      impersonations:
+        rate_limited: "Too many impersonation attempts. Try again later."
+        started: "You are now signed in as %{email}."
+        self: "You can't impersonate yourself."
+        staff: "Staff can't be impersonated."
+        deleted: "Deleted users can't be impersonated."
+      announcements:
+        created: "Announcement saved."
+        updated: "Announcement updated."
+        deleted: "Announcement deleted."
+    impersonation:
+      stopped_sign_in: "Impersonation stopped. Please sign in again."

@@ -4,17 +4,18 @@
 # notifiers) need no backfill. In-app notifications are always on; these
 # switches only decide whether a copy is also emailed.
 class NotificationPreferences
-  Type = Data.define(:key, :label, :description, :email_by_default)
+  # The label and description shown in settings come from the locale file
+  # (notification_preferences.<key>.label / .description).
+  Type = Data.define(:key, :email_by_default) do
+    def label = I18n.t("notification_preferences.#{key}.label")
+    def description = I18n.t("notification_preferences.#{key}.description")
+  end
 
   TYPES = [
-    Type.new("payment_failed", "Failed payments",
-      "A subscription payment for an account you own failed.", true),
-    Type.new("role_changed", "Role changes",
-      "An owner changed your role in an account.", true),
-    Type.new("invitation_accepted", "Accepted invitations",
-      "Someone accepted an invitation you sent.", false),
-    Type.new("subscription_started", "New subscriptions",
-      "An account you own started a subscription.", false)
+    Type.new("payment_failed", true),
+    Type.new("role_changed", true),
+    Type.new("invitation_accepted", false),
+    Type.new("subscription_started", false)
   ].freeze
 
   KEYS = TYPES.map(&:key).freeze

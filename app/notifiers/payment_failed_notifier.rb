@@ -13,7 +13,7 @@ class PaymentFailedNotifier < ApplicationNotifier
 
   notification_methods do
     def message
-      "A subscription payment for #{account&.name} failed. Update the payment method to keep the plan."
+      I18n.t("notifiers.payment_failed.message", account: account&.name)
     end
 
     def url

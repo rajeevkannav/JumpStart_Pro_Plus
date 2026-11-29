@@ -4,8 +4,8 @@ class RoleChangedNotifier < ApplicationNotifier
 
   notification_methods do
     def message
-      role = params[:role].to_s
-      "Your role in #{account&.name} is now #{role == "admin" ? "admin" : "member"}."
+      key = params[:role].to_s == "admin" ? "admin" : "member"
+      I18n.t("notifiers.role_changed.#{key}", account: account&.name)
     end
   end
 end

@@ -1,0 +1,75 @@
+# English strings for the public pages: home and the API reference
+# (/docs/api). Code samples on the API page (curl commands, JSON) are not
+# translated; they live in DocsHelper.
+
+en:
+  pages:
+    home:
+      title: "Home"
+      description: "Sign in or sign up for JumpStart Pro Plus, a multi-tenant SaaS starter with team accounts, billing, two-factor sign-in and a JSON API."
+      eyebrow: "Enterprise SaaS Starter"
+      heading: "Welcome to %{app_name}"
+      intro: "Sign in to manage your account and your team's workspace."
+      signed_in_as_html: "Signed in as %{email}"
+      sign_in: "Sign in"
+      sign_up: "Sign up"
+
+  docs:
+    endpoint:
+      no_token: "No token needed."
+      requires_token_html: "Requires <code class=\"font-mono\">Authorization: Bearer jsp_…</code>."
+      parameters: "Parameters"
+      example_request: "Example request"
+      example_response: "Example response"
+      empty_body: "Empty body."
+    api:
+      title: "API reference"
+      description: "Reference for the JumpStart Pro Plus JSON API v1: authentication, endpoints and errors."
+      eyebrow: "Developers"
+      heading: "API reference"
+      intro_html: "The JSON API (version 1) lets scripts, integrations and the mobile apps act as a signed-in user. Every request and response is JSON, and every endpoint lives under <code class=\"font-mono\">/api/v1</code>."
+      on_this_page: "On this page"
+      authentication:
+        heading: "Authentication"
+        intro_html: "Requests authenticate with a personal API token. Tokens start with <code class=\"font-mono\">jsp_</code>, are shown only once, and are stored by the app only as a hash. There are two ways to get one:"
+        settings_html: "Create one in %{link} (you'll be asked to confirm it's you). Choose an expiry of 30, 90 or 365 days, or never."
+        settings_link: "Settings › API tokens"
+        sign_in_html: "Sign in through the API with <a href=\"#post-auth\" class=\"text-action hover:underline\"><code class=\"font-mono\">POST /api/v1/auth</code></a>, as the mobile apps do. The token is named after the device and appears in your settings, where you can revoke it."
+        header_html: "Send the token in the <code class=\"font-mono\">Authorization</code> header of every request:"
+        placeholder_html: "Examples on this page use the placeholder <code class=\"font-mono\">%{token}</code>; replace it with your own token and never share or commit a real one."
+        two_factor_heading: "Two-factor authentication"
+        two_factor_html: "If two-factor authentication is on for the account, <code class=\"font-mono\">POST /api/v1/auth</code> also needs <code class=\"font-mono\">otp_code</code>: a current code from the authenticator app or an unused recovery code (each recovery code works once). Without it, a correct password answers <code class=\"font-mono\">401</code> with <code class=\"font-mono\">{\"error\": \"otp_required\"}</code> so the app can ask for the code and retry. Tokens created in settings already required confirming your identity, so they work without a code."
+      endpoints:
+        heading: "Endpoints"
+        post_auth: "Exchange an email address and password (plus a two-factor code when it's on) for a new API token. Every failure answers the same 401 invalid_credentials, so the response never reveals whether an email address exists."
+        delete_auth: "Sign out: revokes the token that authenticated this request. It stays listed (as revoked) in settings."
+        get_me: "The user the token belongs to."
+        get_accounts: "Every account the user belongs to, personal account first, with the user's role (owner, admin or member) and the account's plan."
+        get_account: "One account the user belongs to. Any other account, including ones that don't exist, is a 404."
+      types:
+        string: "string"
+        required_string: "string, required"
+        path_integer: "integer, in path"
+      fields:
+        email_address: "The account's email address (confirmed)."
+        password: "The account's password."
+        otp_code: "Authenticator code or unused recovery code; required when two-factor is on."
+        device_name: "Name shown in settings for this token (up to 100 characters). Defaults to \"API sign-in\"."
+        account_id: "The account's id, as listed by GET /api/v1/accounts."
+      errors:
+        heading: "Errors"
+        intro_html: "Errors are JSON with a machine-readable <code class=\"font-mono\">error</code> code:"
+        unauthorized_html: "The token is missing, malformed, expired or revoked, or its user was deleted. The response carries a <code class=\"font-mono\">WWW-Authenticate: Bearer</code> header."
+        invalid_credentials: "Sign-in only: the credentials were wrong, or a two-factor code is needed."
+        not_found_html: "The record doesn't exist or belongs to someone else (the API never says which), or the path is unknown. Any other path under <code class=\"font-mono\">/api/v1/*path</code>, with any method, answers this once the token is valid."
+        token_limit_html: "Sign-in only: the user already has the maximum of %{limit} active tokens. Revoke one in settings first. Also carries a human-readable <code class=\"font-mono\">message</code>."
+        rate_limited_html: "Too many requests; wait and retry. See %{link}."
+        rate_limits_link: "rate limits"
+      rate_limits:
+        heading: "Rate limits"
+        per_token: "%{limit} requests a minute per token, across all endpoints."
+        sign_in_html: "Sign-in (<code class=\"font-mono\">POST /api/v1/auth</code>): %{attempts} attempts per %{window}, counted both per IP address and per email address."
+        over_limit_html: "Over a limit, the API answers <code class=\"font-mono\">429</code> with <code class=\"font-mono\">{\"error\": \"rate_limited\"}</code>."
+      hotwire_native:
+        heading: "Hotwire Native configuration"
+        intro: "The iOS and Android apps load their path configuration (which screens open as modals, which are pushed) from these public URLs. They need no token and may be cached for five minutes."

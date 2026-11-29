@@ -53,7 +53,7 @@ class Plan
     # Stands in for a subscription whose price isn't in plans.yml (or whose
     # env var has since been removed), so the page still says "paid".
     def unlisted
-      new(id: "unlisted", name: "Custom plan", description: "A paid plan that's no longer on offer.")
+      new(id: "unlisted", name: I18n.t("plans.unlisted.name"), description: I18n.t("plans.unlisted.description"))
     end
 
     def for(account)

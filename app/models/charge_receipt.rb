@@ -54,19 +54,19 @@ class ChargeReceipt
   # "Support pack", "Pro monthly subscription", or a generic payment line.
   def description
     if SupportPack.charge?(charge)
-      SupportPack::NAME
+      I18n.t("support_pack.name")
     elsif (subscription = charge.subscription)
-      "#{(Plan.find_by_price_id(subscription.processor_plan) || Plan.unlisted).name} subscription"
+      I18n.t("receipts.subscription", plan: (Plan.find_by_price_id(subscription.processor_plan) || Plan.unlisted).name)
     else
-      "Payment to #{Pay.business_name}"
+      I18n.t("receipts.payment_to", business: Pay.business_name)
     end
   end
 
   # "Visa ending in 4242". Only the last 4 digits are ever shown.
   def payment_method
     last4 = charge.last4.to_s.gsub(/\D/, "").last(4)
-    brand = charge.brand.to_s.strip.titleize.presence || "Card"
-    last4.present? ? "#{brand} ending in #{last4}" : brand
+    brand = charge.brand.to_s.strip.titleize.presence || I18n.t("receipts.card")
+    last4.present? ? I18n.t("receipts.card_ending", brand: brand, last4: last4) : brand
   end
 
   # Account name, then the billing email (the owner's email).
@@ -75,12 +75,20 @@ class ChargeReceipt
   end
 
   def details
-    [ [ "Receipt number", number ], [ "Date paid", date ], [ "Payment method", payment_method ] ]
+    [
+      [ I18n.t("receipts.receipt_number"), number ],
+      [ I18n.t("receipts.date_paid"), date ],
+      [ I18n.t("receipts.payment_method"), payment_method ]
+    ]
   end
 
   def line_items
-    items = [ [ "Description", "Amount" ], [ description, amount ], [ "Amount paid", amount ] ]
-    items << [ "Refunded", amount_refunded ] if amount_refunded
+    items = [
+      [ I18n.t("receipts.description"), I18n.t("receipts.amount") ],
+      [ description, amount ],
+      [ I18n.t("receipts.amount_paid"), amount ]
+    ]
+    items << [ I18n.t("receipts.refunded"), amount_refunded ] if amount_refunded
     items
   end
 
@@ -108,12 +116,12 @@ class ChargeReceipt
   private
     def pdf
       Receipts::Receipt.new(
-        title: "Receipt",
-        company: { name: escape(Pay.business_name), address: "Stripe test mode: no real card was charged.", email: nil, display: [ :address ] },
+        title: I18n.t("receipts.title"),
+        company: { name: escape(Pay.business_name), address: escape(I18n.t("receipts.test_mode")), email: nil, display: [ :address ] },
         details: details.map { |label, value| [ "<b>#{escape(label)}</b>", escape(value) ] },
         recipient: recipient.each_with_index.map { |line, index| index.zero? ? "<b>#{escape(line)}</b>" : escape(line) },
         line_items: line_items.each_with_index.map { |row, index| index.zero? || index >= 2 ? row.map { |cell| "<b>#{escape(cell)}</b>" } : row.map { |cell| escape(cell) } },
-        footer: "Thank you for your payment. Keep this receipt for your records."
+        footer: escape(I18n.t("receipts.footer"))
       )
     end
 

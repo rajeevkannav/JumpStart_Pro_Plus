@@ -50,35 +50,37 @@ module Jumpstart
 
     def checks(env = ENV)
       [
-        check("Billing", env, Billing::PUBLIC_KEY_ENV, Billing::SECRET_KEY_ENV,
+        check(text(:billing), env, Billing::PUBLIC_KEY_ENV, Billing::SECRET_KEY_ENV,
           on: env[Billing::PUBLIC_KEY_ENV].to_s.start_with?(Billing::TEST_PUBLIC_PREFIX) &&
             env[Billing::SECRET_KEY_ENV].to_s.start_with?(Billing::TEST_SECRET_PREFIX),
-          hint: "Set #{Billing::PUBLIC_KEY_ENV} and #{Billing::SECRET_KEY_ENV} to Stripe test-mode keys (live keys keep billing off)."),
-        check("Stripe webhooks", env, Billing::WEBHOOK_SECRET_ENV,
-          hint: "Set #{Billing::WEBHOOK_SECRET_ENV} to the signing secret of the Stripe webhook endpoint."),
+          hint: text(:billing_hint, public_key: Billing::PUBLIC_KEY_ENV, secret_key: Billing::SECRET_KEY_ENV)),
+        check(text(:webhooks), env, Billing::WEBHOOK_SECRET_ENV,
+          hint: text(:webhooks_hint, env: Billing::WEBHOOK_SECRET_ENV)),
         *plan_checks(env),
-        check("#{SupportPack::NAME} price", env, SupportPack::PRICE_ENV,
-          hint: "Set #{SupportPack::PRICE_ENV} to the Stripe price id of the one-time support pack."),
+        check(text(:price, name: I18n.t("support_pack.name")), env, SupportPack::PRICE_ENV,
+          hint: text(:support_pack_hint, env: SupportPack::PRICE_ENV)),
         *OauthProviders::PROVIDERS.values.map { |provider|
-          check("#{provider[:name]} sign-in", env, *provider[:env],
-            hint: "Set #{provider[:env].to_sentence} from the #{provider[:name]} OAuth app.")
+          check(text(:oauth, provider: provider[:name]), env, *provider[:env],
+            hint: text(:oauth_hint, env: provider[:env].to_sentence, provider: provider[:name]))
         },
-        check("Email delivery", env, "RESEND_API_KEY", "MAIL_FROM",
-          hint: "Set RESEND_API_KEY and MAIL_FROM (a sender on a domain verified in Resend)."),
-        check("App host", env, "APP_HOST",
-          hint: "Set APP_HOST to the public host name used in email links."),
-        check("Solid Queue in Puma", env, "SOLID_QUEUE_IN_PUMA",
-          hint: "Set SOLID_QUEUE_IN_PUMA to run jobs inside the web process. Leave it off on the free tier so the app can sleep."),
-        check("Active Record encryption keys", env, *ENCRYPTION_ENV,
-          hint: "Set #{ENCRYPTION_ENV.to_sentence}. Without them the keys are derived from secret_key_base.")
+        check(text(:email), env, "RESEND_API_KEY", "MAIL_FROM", hint: text(:email_hint)),
+        check(text(:app_host), env, "APP_HOST", hint: text(:app_host_hint)),
+        check(text(:solid_queue), env, "SOLID_QUEUE_IN_PUMA", hint: text(:solid_queue_hint)),
+        check(text(:encryption), env, *ENCRYPTION_ENV,
+          hint: text(:encryption_hint, env: ENCRYPTION_ENV.to_sentence))
       ]
     end
 
     def plan_checks(env)
       Plan.all.select(&:paid?).map do |plan|
-        check("#{plan.name} price", env, plan.price_env,
-          hint: "Set #{plan.price_env} to the Stripe price id of the #{plan.name} plan.")
+        check(text(:price, name: plan.name), env, plan.price_env,
+          hint: text(:plan_hint, env: plan.price_env, plan: plan.name))
       end
+    end
+
+    # A check's name or hint from the locale file (jumpstart_config.checks).
+    def text(key, **values)
+      I18n.t(key, scope: "jumpstart_config.checks", **values)
     end
 
     # On when every named variable is non-blank (unless +on+ is given).

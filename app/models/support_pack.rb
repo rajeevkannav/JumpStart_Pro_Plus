@@ -4,12 +4,13 @@
 # while billing is off) the pack is hidden and its pages answer 404.
 #
 # Checkout tags the payment with metadata product=support_pack and the
-# description "Support pack", so its charge (and receipt) can be named.
+# description NAME, so its charge (and receipt) can be named. NAME is that
+# fixed Stripe identifier; pages show the translated name and description
+# from the `support_pack` locale keys.
 module SupportPack
   PRICE_ENV = "STRIPE_PRICE_SUPPORT_PACK".freeze
   PRODUCT = "support_pack".freeze
   NAME = "Support pack".freeze
-  DESCRIPTION = "A one-time payment for priority help from our team. Not a subscription: it never renews.".freeze
 
   module_function
 

@@ -1,9 +1,9 @@
 <%# The links under the bell dropdown; "Mark all as read" only while
     something is unread. Re-broadcast by NotificationBroadcast. %>
 <div id="notifications-bell-actions" class="flex flex-col py-1">
-  <%= link_to "View all notifications", notifications_path, class: "flex items-center min-h-[44px] px-4 text-sm text-action font-medium hover:underline focus-visible:outline-2 focus-visible:outline-action focus-visible:-outline-offset-2" %>
+  <%= link_to t("notifications.bell_actions.view_all"), notifications_path, class: "flex items-center min-h-[44px] px-4 text-sm text-action font-medium hover:underline focus-visible:outline-2 focus-visible:outline-action focus-visible:-outline-offset-2" %>
   <% if unread_count.positive? %>
-    <%= button_to "Mark all as read", mark_all_read_notifications_path, method: :patch, form: { class: "m-0" },
+    <%= button_to t("notifications.bell_actions.mark_all_read"), mark_all_read_notifications_path, method: :patch, form: { class: "m-0" },
           class: "w-full text-left flex items-center min-h-[44px] px-4 text-sm bg-paper text-action border-0 cursor-pointer hover:bg-mist hover:underline focus-visible:outline-2 focus-visible:outline-action focus-visible:-outline-offset-2" %>
   <% end %>
 </div>

@@ -6,7 +6,7 @@ class ConnectedAccount < ApplicationRecord
 
   validates :provider, inclusion: { in: OauthProviders::ALL }
   validates :uid, presence: true, uniqueness: { scope: :provider }
-  validates :provider, uniqueness: { scope: :user_id, message: "is already connected" }
+  validates :provider, uniqueness: { scope: :user_id, message: :already_connected }
 
   normalizes :email, with: ->(e) { e.strip.downcase }
 

@@ -21,7 +21,7 @@ class OmniauthCallbacksController < ApplicationController
   before_action :require_auth_hash, only: :create
 
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> {
-    redirect_to (authenticated? ? settings_connected_accounts_path : new_session_path), alert: "Try again later."
+    redirect_to (authenticated? ? settings_connected_accounts_path : new_session_path), alert: t("flashes.rate_limited")
   }
 
   def create
@@ -41,7 +41,7 @@ class OmniauthCallbacksController < ApplicationController
 
   def failure
     path = authenticated? ? settings_connected_accounts_path : new_session_path
-    redirect_to path, alert: "Sign-in with that provider was cancelled or failed. Please try again."
+    redirect_to path, alert: t("flashes.oauth.cancelled")
   end
 
   private
@@ -53,7 +53,7 @@ class OmniauthCallbacksController < ApplicationController
       @auth = request.env["omniauth.auth"]
       return if @auth.present? && @auth.provider.to_s == params[:provider] && @auth.uid.present?
 
-      redirect_to new_session_path, alert: "Sign-in with that provider failed. Please try again."
+      redirect_to new_session_path, alert: t("flashes.oauth.failed")
     end
 
     def provider_name
@@ -62,7 +62,7 @@ class OmniauthCallbacksController < ApplicationController
 
     def sign_in_with(user)
       if user.deleted?
-        return redirect_to(new_session_path, alert: "Try another way to sign in.")
+        return redirect_to(new_session_path, alert: t("flashes.oauth.deleted_user"))
       end
 
       if user.two_factor_enabled?
@@ -78,30 +78,30 @@ class OmniauthCallbacksController < ApplicationController
     def sign_up
       email = OauthProviders.verified_email(@auth)
       if email.blank?
-        return redirect_to(new_session_path, alert: "#{provider_name} didn't share a verified email address with us. Sign up with your email instead.")
+        return redirect_to(new_session_path, alert: t("flashes.oauth.no_verified_email", provider: provider_name))
       end
 
       if User.exists?(email_address: email.strip.downcase)
-        return redirect_to(new_session_path, alert: "An account with that email already exists. Sign in with your password, then connect #{provider_name} from Settings.")
+        return redirect_to(new_session_path, alert: t("flashes.oauth.email_taken", provider: provider_name))
       end
 
       user = User.create_from_oauth!(email: email, provider: @auth.provider.to_s, uid: @auth.uid.to_s)
       start_new_session_for user
-      redirect_to after_authentication_url, notice: "Welcome! You signed up with #{provider_name}."
+      redirect_to after_authentication_url, notice: t("flashes.oauth.signed_up", provider: provider_name)
     rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
-      redirect_to new_session_path, alert: "We couldn't create an account with #{provider_name}. Please try again."
+      redirect_to new_session_path, alert: t("flashes.oauth.sign_up_failed", provider: provider_name)
     end
 
     def connect_or_confirm(connection)
       if connection&.user_id == Current.user.id
         Current.session.sudo!
         redirect_to safe_return_to(request.env["omniauth.origin"]) || settings_connected_accounts_path,
-          notice: "Confirmed with #{provider_name}."
+          notice: t("flashes.oauth.confirmed", provider: provider_name)
       elsif connection
-        redirect_to settings_connected_accounts_path, alert: "That #{provider_name} account is connected to another user."
+        redirect_to settings_connected_accounts_path, alert: t("flashes.oauth.connected_elsewhere", provider: provider_name)
       elsif !Current.session.sudo?
         redirect_to new_sudo_path(return_to: settings_connected_accounts_path),
-          alert: "Confirm it's you, then connect #{provider_name} again."
+          alert: t("flashes.oauth.confirm_first", provider: provider_name)
       else
         connect
       end
@@ -111,8 +111,8 @@ class OmniauthCallbacksController < ApplicationController
       Current.user.connected_accounts.create!(
         provider: @auth.provider.to_s, uid: @auth.uid.to_s, email: OauthProviders.verified_email(@auth)
       )
-      redirect_to settings_connected_accounts_path, notice: "#{provider_name} is connected. You can now sign in with it."
+      redirect_to settings_connected_accounts_path, notice: t("flashes.oauth.connected", provider: provider_name)
     rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
-      redirect_to settings_connected_accounts_path, alert: "You already have a #{provider_name} account connected. Disconnect it first."
+      redirect_to settings_connected_accounts_path, alert: t("flashes.oauth.already_connected", provider: provider_name)
     end
 end

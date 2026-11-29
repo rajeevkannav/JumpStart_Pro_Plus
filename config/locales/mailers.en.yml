@@ -1,0 +1,56 @@
+# English subjects and bodies of every email. Mailers call
+# default_i18n_subject, which reads <mailer>.<action>.subject (with the
+# interpolations the mailer passes); views use lazy lookups under the same
+# keys for both the HTML and the plain-text part.
+
+en:
+  account_invitation_mailer:
+    invite:
+      subject: "You've been invited to join %{account} on %{app_name}"
+      heading: "You've been invited to join %{account}"
+      body_html: "%{inviter} invited you to join <strong>%{account}</strong> on %{app_name}."
+      body: "%{inviter} invited you to join %{account} on %{app_name}."
+      accept: "Accept invitation"
+      accept_text: "Accept the invitation:"
+      expiry_html: "The link expires in 7 days. If you don't have an account yet, sign up with %{email} and you'll come straight back to accept."
+      expiry: "The link expires in 7 days. If you don't have an account yet, you can sign up with %{email} and you'll come straight back to accept."
+      not_expected: "If you weren't expecting this invitation, you can ignore this email."
+
+  notification_mailer:
+    notification:
+      # The notification's own message (see notifiers.* in notifications.en.yml).
+      subject: "%{message}"
+      account: "Account: %{account}"
+      view_details: "View details"
+      view_details_text: "View details: %{url}"
+      why: "You get this email because email is on for this kind of notification."
+      manage: "Manage email notifications"
+      manage_text: "Manage email notifications: %{url}"
+
+  passwords_mailer:
+    reset:
+      subject: "Reset your password"
+      intro_html: "You can reset your password on %{link}."
+      intro_text: "You can reset your password on"
+      link: "this password reset page"
+      expires: "This link will expire in %{time}."
+
+  receipt_mailer:
+    receipt:
+      subject: "Your %{business} receipt for %{amount}"
+      heading: "Thanks for your payment"
+      received_html: "We received %{amount} for <strong>%{account}</strong> on %{date}."
+      received: "We received %{amount} for %{account} on %{date}."
+      for: "For: %{description}"
+      paid_with: "Paid with: %{method}"
+      number: "Receipt number: %{number}"
+      attached: "Your PDF receipt is attached. The account owner can also download it from the billing page:"
+      open_billing: "Open billing"
+
+  user_mailer:
+    email_confirmation:
+      subject: "Confirm your email"
+      heading: "Confirm your email"
+      welcome: "Welcome, %{email}!"
+      intro: "Click the link below to confirm your account:"
+      link: "Confirm Email"

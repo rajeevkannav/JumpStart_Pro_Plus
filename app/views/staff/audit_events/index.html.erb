@@ -1,18 +1,18 @@
-<% content_for :title, "Audit log" %>
+<% content_for :title, t(".title") %>
 <div class="w-full min-w-0">
   <div class="mb-8">
-    <p class="text-xs uppercase tracking-widest text-muted font-medium mb-1">Staff</p>
-    <h1 class="font-serif text-3xl text-ink font-normal">Audit log</h1>
-    <p class="mt-3 text-muted">What staff have done, newest first. Entries can't be changed or deleted.</p>
+    <p class="text-xs uppercase tracking-widest text-muted font-medium mb-1"><%= t("staff.eyebrow") %></p>
+    <h1 class="font-serif text-3xl text-ink font-normal"><%= t(".heading") %></h1>
+    <p class="mt-3 text-muted"><%= t(".intro") %></p>
   </div>
 
   <%= form_with url: staff_audit_events_path, method: :get, class: "mb-8 flex flex-wrap items-end gap-3 max-w-xl" do |form| %>
     <div class="min-w-0 flex-1 basis-60">
-      <%= form.label :filter_action, "Action", class: "block text-sm font-medium text-ink mb-1" %>
-      <%= form.select :filter_action, options_for_select(@actions, @action), { include_blank: "All actions" },
+      <%= form.label :filter_action, t(".action_label"), class: "block text-sm font-medium text-ink mb-1" %>
+      <%= form.select :filter_action, options_for_select(@actions, @action), { include_blank: t(".all_actions") },
             class: "block w-full min-h-[44px] px-3 py-2 border border-rule rounded-none bg-paper text-ink focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-0" %>
     </div>
-    <%= form.submit "Filter", name: nil,
+    <%= form.submit t(".filter"), name: nil,
           class: "min-h-[44px] px-4 py-2 bg-action hover:bg-action-hover text-white font-medium rounded-none cursor-pointer text-sm focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" %>
   <% end %>
 
@@ -28,14 +28,18 @@
             <time datetime="<%= event.created_at.iso8601 %>" class="text-sm text-muted"><%= l(event.created_at, format: :long) %></time>
           </div>
           <p class="mt-1 text-sm text-muted break-all">
-            By <%= link_to event.staff_user.email_address, staff_user_path(event.staff_user), class: "text-action hover:underline" %>
-            <% if event.ip_address.present? %>from <%= event.ip_address %><% end %>
+            <% staff_link = link_to(event.staff_user.email_address, staff_user_path(event.staff_user), class: "text-action hover:underline") %>
+            <% if event.ip_address.present? %>
+              <%= t(".by_from_html", staff: staff_link, ip: event.ip_address) %>
+            <% else %>
+              <%= t(".by_html", staff: staff_link) %>
+            <% end %>
           </p>
           <% if event.metadata.present? %>
             <dl class="mt-2 text-sm">
               <% event.metadata.each do |key, value| %>
                 <div class="flex flex-wrap gap-x-2 min-w-0">
-                  <dt class="text-muted"><%= key.to_s.humanize %>:</dt>
+                  <dt class="text-muted"><%= t(".metadata_key", key: key.to_s.humanize) %></dt>
                   <dd class="text-ink break-all"><%= Array(value).join(", ") %></dd>
                 </div>
               <% end %>
@@ -45,11 +49,11 @@
       <% end %>
     </ul>
   <% else %>
-    <p class="border-t border-b border-rule py-4 text-muted">No audit events yet.</p>
+    <p class="border-t border-b border-rule py-4 text-muted"><%= t(".empty") %></p>
   <% end %>
 
   <%= render "staff/pager", page: @page, next_page: @next_page,
         params_for: ->(page) { staff_audit_events_path(filter_action: @action, page: page) } %>
 
-  <p class="mt-8"><%= link_to "Back to staff dashboard", staff_dashboard_path, class: "text-action hover:underline font-medium" %></p>
+  <p class="mt-8"><%= link_to t("staff.back_to_dashboard"), staff_dashboard_path, class: "text-action hover:underline font-medium" %></p>
 </div>

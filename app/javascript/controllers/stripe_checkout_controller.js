@@ -6,7 +6,8 @@ import { Controller } from "@hotwired/stimulus"
 // session's return URL.
 export default class extends Controller {
   static targets = ["mount", "status"]
-  static values = { scriptUrl: String, publishableKey: String, clientSecret: String }
+  // loadError is the (translated) message shown when Checkout can't load.
+  static values = { scriptUrl: String, publishableKey: String, clientSecret: String, loadError: String }
 
   async connect() {
     try {
@@ -23,7 +24,7 @@ export default class extends Controller {
       this.statusTarget.textContent = ""
       this.statusTarget.hidden = true
     } catch (error) {
-      this.statusTarget.textContent = "Checkout couldn't load. Check your connection and reload the page."
+      this.statusTarget.textContent = this.loadErrorValue
     }
   }
 

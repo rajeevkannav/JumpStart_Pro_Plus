@@ -139,7 +139,7 @@ class Staff::ImpersonationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button", text: "Impersonate one@example.com"
     get staff_user_path(@staff)
     assert_select "button", text: /Impersonate/, count: 0
-    assert_match "You can't impersonate yourself.", response.body
+    assert_includes response.parsed_body.text, "You can't impersonate yourself."
   end
 
   # --- Refusals ----------------------------------------------------------------

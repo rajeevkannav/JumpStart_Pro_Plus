@@ -1,3 +1,6 @@
+# Subjects come from the locale files through default_i18n_subject
+# (<mailer_name>.<action>.subject, e.g. user_mailer.email_confirmation.subject),
+# and mailer views use lazy lookups under the same keys.
 class ApplicationMailer < ActionMailer::Base
   DEFAULT_FROM = "JumpStart <onboarding@resend.dev>".freeze
 

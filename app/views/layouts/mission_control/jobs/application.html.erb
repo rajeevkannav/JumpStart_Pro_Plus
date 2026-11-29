@@ -4,9 +4,9 @@
     Engine pages need main_app. for the host app's routes, and server_id: nil
     keeps Mission Control's default ?server_id= off links back into the app. %>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<%= I18n.locale %>">
 <head>
-  <title>Jobs - <%= page_title %> | JumpStart Pro Plus</title>
+  <title><%= t("staff.jobs_layout.title", page: page_title, app_name: t("app_name")) %></title>
   <meta name="robots" content="noindex, nofollow">
   <%= csrf_meta_tags %>
   <%= csp_meta_tag %>
@@ -23,21 +23,21 @@
 <body class="staff-jobs">
 <header class="staff-jobs-topbar">
   <div class="staff-jobs-topbar-inner">
-    <%= link_to "JumpStart Pro Plus", main_app.root_path(server_id: nil), class: "staff-jobs-brand" %>
-    <nav aria-label="Staff" class="staff-jobs-nav">
-      <%= link_to "Staff dashboard", main_app.staff_dashboard_path(server_id: nil) %>
-      <%= link_to "Audit log", main_app.staff_audit_events_path(server_id: nil) %>
+    <%= link_to t("app_name"), main_app.root_path(server_id: nil), class: "staff-jobs-brand" %>
+    <nav aria-label="<%= t("staff.jobs_layout.nav") %>" class="staff-jobs-nav">
+      <%= link_to t("staff.jobs_layout.dashboard"), main_app.staff_dashboard_path(server_id: nil) %>
+      <%= link_to t("staff.jobs_layout.audit_log"), main_app.staff_audit_events_path(server_id: nil) %>
       <% if Current.user %>
         <span class="staff-jobs-email"><%= Current.user.email_address %></span>
       <% end %>
-      <%= button_to "Sign out", main_app.session_path(server_id: nil), method: :delete, class: "staff-jobs-signout", form: { data: { turbo: false } } %>
+      <%= button_to t("staff.jobs_layout.sign_out"), main_app.session_path(server_id: nil), method: :delete, class: "staff-jobs-signout", form: { data: { turbo: false } } %>
     </nav>
   </div>
 </header>
 
 <main id="main" class="section">
   <div class="container">
-    <p class="staff-jobs-eyebrow">Staff</p>
+    <p class="staff-jobs-eyebrow"><%= t("staff.eyebrow") %></p>
     <%= render "layouts/mission_control/jobs/application_selection" %>
     <%= render "layouts/mission_control/jobs/flash" %>
     <%= render "layouts/mission_control/jobs/navigation" %>
@@ -46,7 +46,7 @@
 </main>
 
 <footer class="staff-jobs-footer">
-  <p>Retries and discards made here are recorded in the staff audit log.</p>
+  <p><%= t("staff.jobs_layout.footer") %></p>
 </footer>
 </body>
 </html>

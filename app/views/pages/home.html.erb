@@ -1,23 +1,23 @@
-<% content_for :title, "Home" %>
-<% content_for :description, "Sign in or sign up for JumpStart Pro Plus, a multi-tenant SaaS starter with team accounts, billing, two-factor sign-in and a JSON API." %>
+<% content_for :title, t(".title") %>
+<% content_for :description, t(".description") %>
 <div class="py-6 sm:py-12">
   <div class="max-w-3xl">
-    <p class="text-xs uppercase tracking-widest text-muted font-medium mb-3">Enterprise SaaS Starter</p>
+    <p class="text-xs uppercase tracking-widest text-muted font-medium mb-3"><%= t(".eyebrow") %></p>
     <h1 class="font-serif text-3xl sm:text-4xl text-ink font-normal leading-tight mb-4">
-      Welcome to JumpStart Pro Plus
+      <%= t(".heading", app_name: t("app_name")) %>
     </h1>
     <p class="text-lg text-muted mb-8 leading-relaxed">
-      Sign in to manage your account and your team's workspace.
+      <%= t(".intro") %>
     </p>
 
     <div class="pt-6 border-t border-rule flex flex-wrap gap-4 items-center">
       <% if authenticated? %>
         <p class="text-sm text-ink min-w-0 break-words">
-          Signed in as <span class="font-semibold text-ink break-all"><%= Current.user.email_address %></span>
+          <%= t(".signed_in_as_html", email: tag.span(Current.user.email_address, class: "font-semibold text-ink break-all")) %>
         </p>
       <% else %>
-        <%= link_to "Sign in", new_session_path, class: "inline-flex items-center justify-center min-h-[44px] px-6 py-2 bg-action hover:bg-action-hover text-white font-medium transition-colors cursor-pointer rounded-none text-sm no-underline" %>
-        <%= link_to "Sign up", new_registration_path, class: "inline-flex items-center justify-center min-h-[44px] px-6 py-2 bg-transparent border border-ink text-ink font-medium hover:bg-mist transition-colors cursor-pointer rounded-none text-sm no-underline" %>
+        <%= link_to t(".sign_in"), new_session_path, class: "inline-flex items-center justify-center min-h-[44px] px-6 py-2 bg-action hover:bg-action-hover text-white font-medium transition-colors cursor-pointer rounded-none text-sm no-underline" %>
+        <%= link_to t(".sign_up"), new_registration_path, class: "inline-flex items-center justify-center min-h-[44px] px-6 py-2 bg-transparent border border-ink text-ink font-medium hover:bg-mist transition-colors cursor-pointer rounded-none text-sm no-underline" %>
       <% end %>
     </div>
   </div>

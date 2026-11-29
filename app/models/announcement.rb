@@ -6,7 +6,6 @@
 # so stored HTML is always shown as text.
 class Announcement < ApplicationRecord
   KINDS = %w[ new improvement fix ].freeze
-  KIND_LABELS = { "new" => "New", "improvement" => "Improvement", "fix" => "Fix" }.freeze
 
   validates :title, presence: true, length: { maximum: 200 }
   validates :body, presence: true, length: { maximum: 10_000 }
@@ -29,7 +28,12 @@ class Announcement < ApplicationRecord
     published_at.present? && published_at <= Time.current
   end
 
+  # "New", "Improvement" or "Fix" (announcements.kinds in the locale file).
+  def self.kind_label(kind)
+    KINDS.include?(kind.to_s) ? I18n.t("announcements.kinds.#{kind}") : kind.to_s.humanize
+  end
+
   def kind_label
-    KIND_LABELS.fetch(kind, kind.to_s.humanize)
+    self.class.kind_label(kind)
   end
 end

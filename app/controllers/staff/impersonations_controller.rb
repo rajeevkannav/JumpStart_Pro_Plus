@@ -10,7 +10,7 @@ module Staff
     before_action -> { raise ActiveRecord::RecordNotFound if impersonating? }
     require_sudo
     rate_limit to: 10, within: 10.minutes, with: -> {
-      redirect_to staff_user_path(params[:user_id]), alert: "Too many impersonation attempts. Try again later.", status: :see_other
+      redirect_to staff_user_path(params[:user_id]), alert: t("flashes.staff.impersonations.rate_limited"), status: :see_other
     }
 
     def create
@@ -24,17 +24,17 @@ module Staff
       start_impersonation_of(user)
       StaffAuditEvent.record!(staff: staff, action: "impersonation.start", target: user,
         metadata: { "impersonated_email" => user.email_address }, request: request)
-      redirect_to root_path, notice: "You are now signed in as #{user.email_address}.", status: :see_other
+      redirect_to root_path, notice: t("flashes.staff.impersonations.started", email: user.email_address), status: :see_other
     end
 
     private
       def refusal_for(user)
         if user == Current.user
-          "You can't impersonate yourself."
+          t("flashes.staff.impersonations.self")
         elsif user.staff?
-          "Staff can't be impersonated."
+          t("flashes.staff.impersonations.staff")
         elsif user.deleted?
-          "Deleted users can't be impersonated."
+          t("flashes.staff.impersonations.deleted")
         end
       end
 

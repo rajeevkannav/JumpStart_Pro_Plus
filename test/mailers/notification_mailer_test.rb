@@ -11,6 +11,8 @@ class NotificationMailerTest < ActionMailer::TestCase
 
     assert_equal [ @user.email_address ], mail.to
     assert_equal "Your role in Acme is now admin.", mail.subject
+    assert_equal I18n.t("notification_mailer.notification.subject", message: I18n.t("notifiers.role_changed.admin", account: "Acme")), mail.subject
+    assert_match I18n.t("notification_mailer.notification.why"), mail.text_part.body.to_s
 
     [ mail.text_part.body.to_s, mail.html_part.body.to_s ].each do |body|
       assert_match "Your role in Acme is now admin.", body

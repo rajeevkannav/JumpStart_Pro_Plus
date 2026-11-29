@@ -1,14 +1,14 @@
-<% content_for :title, "Notifications" %>
+<% content_for :title, t(".title") %>
 <div class="w-full min-w-0">
   <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
     <div class="min-w-0">
-      <p class="text-xs uppercase tracking-widest text-muted font-medium mb-1">Inbox</p>
-      <h1 class="font-serif text-3xl text-ink font-normal">Notifications</h1>
-      <p class="mt-3 text-muted">Invitations, role changes and billing updates for your accounts.
-        <%= link_to "Email settings", settings_notifications_path, class: "text-action underline hover:no-underline" %></p>
+      <p class="text-xs uppercase tracking-widest text-muted font-medium mb-1"><%= t(".eyebrow") %></p>
+      <h1 class="font-serif text-3xl text-ink font-normal"><%= t(".heading") %></h1>
+      <p class="mt-3 text-muted"><%= t(".intro") %>
+        <%= link_to t(".email_settings"), settings_notifications_path, class: "text-action underline hover:no-underline" %></p>
     </div>
     <% if @notifications.any?(&:unread?) %>
-      <%= button_to "Mark all as read", mark_all_read_notifications_path, method: :patch,
+      <%= button_to t(".mark_all_read"), mark_all_read_notifications_path, method: :patch,
             class: "min-h-[44px] px-4 border border-ink bg-paper text-ink font-medium text-sm cursor-pointer hover:bg-mist focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" %>
     <% end %>
   </div>
@@ -21,24 +21,22 @@
             <div class="min-w-0 flex-1">
               <p class="flex flex-wrap items-center gap-3 text-xs uppercase tracking-widest text-muted font-medium">
                 <span class="text-ink break-all"><%= notification.context_name %></span>
-                <time datetime="<%= notification.created_at.iso8601 %>"><%= time_ago_in_words(notification.created_at) %> ago</time>
+                <time datetime="<%= notification.created_at.iso8601 %>"><%= t("notifications.time_ago", time: time_ago_in_words(notification.created_at)) %></time>
                 <% if notification.unread? %>
-                  <span class="text-action">Unread</span>
+                  <span class="text-action"><%= t("notifications.unread") %></span>
                 <% end %>
               </p>
               <p class="mt-2 text-ink break-words"><%= link_to notification.message, notification.url, class: "text-action hover:underline focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" %></p>
             </div>
             <% if notification.unread? %>
-              <%= button_to notification_path(notification), method: :patch,
-                    class: "min-h-[44px] px-4 border border-ink bg-paper text-ink text-sm cursor-pointer hover:bg-mist focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" do %>
-                Mark as read<span class="sr-only">: <%= notification.message %></span>
-              <% end %>
+              <%= button_to t(".mark_read_html", message: notification.message), notification_path(notification), method: :patch,
+                    class: "min-h-[44px] px-4 border border-ink bg-paper text-ink text-sm cursor-pointer hover:bg-mist focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" %>
             <% end %>
           </article>
         </li>
       <% end %>
     </ul>
   <% else %>
-    <p class="border-t border-b border-rule py-4 text-muted">You have no notifications.</p>
+    <p class="border-t border-b border-rule py-4 text-muted"><%= t(".empty") %></p>
   <% end %>
 </div>

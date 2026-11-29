@@ -1,4 +1,4 @@
-<h1>Confirm your email</h1>
-<p>Welcome, <%= @user.email_address %>!</p>
-<p>Click the link below to confirm your account:</p>
-<p><%= link_to "Confirm Email", email_confirmation_url(token: @token) %></p>
+<h1><%= t(".heading") %></h1>
+<p><%= t(".welcome", email: @user.email_address) %></p>
+<p><%= t(".intro") %></p>
+<p><%= link_to t(".link"), email_confirmation_url(token: @token) %></p>
