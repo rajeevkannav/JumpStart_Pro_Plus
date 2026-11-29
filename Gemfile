@@ -53,3 +53,6 @@ gem "receipts", "~> 2.4"
 
 # Added by mogra
 gem "noticed", "~> 2.9"
+
+# Added by mogra
+gem "mission_control-jobs"

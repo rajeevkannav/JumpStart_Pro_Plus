@@ -27,5 +27,16 @@ module JumpstartProPlus
     #
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
+
+    # Mission Control Jobs, mounted at /staff/jobs. These must be set here,
+    # not in config/initializers: the engine reads them before initializers
+    # run. Its controllers inherit from Staff::JobsBaseController, which
+    # requires global staff and 404s for everyone else, so Mission Control's
+    # own HTTP basic auth is off and no credentials are configured for it.
+    # It reads jobs straight from the Solid Queue tables in the primary
+    # database; it never starts a worker or polls in the background.
+    config.mission_control.jobs.base_controller_class = "Staff::JobsBaseController"
+    config.mission_control.jobs.http_basic_auth_enabled = false
+    config.mission_control.jobs.adapters = [ :solid_queue ]
   end
 end
