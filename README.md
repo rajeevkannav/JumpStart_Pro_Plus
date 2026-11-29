@@ -7,7 +7,7 @@ To create a demo account, set the following environment variables in your Railwa
 - `DEMO_EMAIL`: The email address for the demo user.
 - `DEMO_PASSWORD`: A secure password (12+ characters).
 
-These will be used by `db/seeds.rb` during deployment to create or update the demo user.
+Then run `bin/rails db:seed` by hand (seeding never runs automatically on deploy). Each run creates or updates the demo user and, without duplicating anything, a "Demo Team" account they own with two demo members (`demo-member-1@example.com` as admin, `demo-member-2@example.com` as member, with random passwords that are never printed), one pending invitation and one published announcement. Set `DEMO_STAFF=true` to make the demo user staff.
 
 ## How it works
 
