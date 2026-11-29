@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<%= I18n.locale %>">
   <head>
     <title><%= page_title %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -15,8 +15,8 @@
     <% unless hotwire_native_app? %>
       <header class="bg-ink text-white border-b border-rule">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between flex-wrap gap-3">
-          <%= link_to "JumpStart Pro Plus", root_path, class: "font-serif text-xl text-white hover:text-mist transition-colors no-underline font-normal" %>
-          <nav aria-label="Main" class="flex items-center gap-4 text-sm flex-wrap min-w-0 max-w-full">
+          <%= link_to t("app_name"), root_path, class: "font-serif text-xl text-white hover:text-mist transition-colors no-underline font-normal" %>
+          <nav aria-label="<%= t(".main_nav") %>" class="flex items-center gap-4 text-sm flex-wrap min-w-0 max-w-full">
             <% if authenticated? %>
               <span class="text-mist text-xs sm:text-sm truncate max-w-[160px] sm:max-w-xs"><%= Current.user.email_address %></span>
               <%= render "shared/account_switcher" if Current.account %>
@@ -25,20 +25,20 @@
               <%= turbo_stream_from(*NotificationBroadcast.stream_for(Current.user), channel: NotificationsChannel) %>
               <% unread_announcements = Announcement.unread_by?(Current.user) %>
               <%= link_to whats_new_path, id: "whats-new-link", class: "inline-flex items-center gap-1.5 text-white hover:text-mist font-medium no-underline hover:underline text-xs sm:text-sm" do %>
-                <span>What's New</span>
+                <span><%= t(".whats_new") %></span>
                 <% if unread_announcements %>
                   <span class="inline-block w-2 h-2 rounded-full bg-accent forced-colors:bg-[CanvasText]" aria-hidden="true" data-unread-dot></span>
-                  <span class="sr-only">(unread announcements)</span>
+                  <span class="sr-only"><%= t(".unread_announcements") %></span>
                 <% end %>
               <% end %>
-              <%= link_to "Sessions", settings_sessions_path, class: "text-white hover:text-mist font-medium no-underline hover:underline text-xs sm:text-sm" %>
+              <%= link_to t(".sessions"), settings_sessions_path, class: "text-white hover:text-mist font-medium no-underline hover:underline text-xs sm:text-sm" %>
               <% if staff? %>
-                <%= link_to "Staff", staff_dashboard_path, class: "text-white hover:text-mist font-medium no-underline hover:underline text-xs sm:text-sm" %>
+                <%= link_to t(".staff"), staff_dashboard_path, class: "text-white hover:text-mist font-medium no-underline hover:underline text-xs sm:text-sm" %>
               <% end %>
-              <%= button_to "Sign out", session_path, method: :delete, class: "text-white hover:text-mist underline bg-transparent border-0 cursor-pointer p-0 font-medium text-xs sm:text-sm" %>
+              <%= button_to t(".sign_out"), session_path, method: :delete, class: "text-white hover:text-mist underline bg-transparent border-0 cursor-pointer p-0 font-medium text-xs sm:text-sm" %>
             <% else %>
-              <%= link_to "Sign in", new_session_path, class: "text-white hover:text-mist font-medium no-underline hover:underline text-xs sm:text-sm" %>
-              <%= link_to "Sign up", new_registration_path, class: "text-white hover:text-mist font-medium no-underline hover:underline text-xs sm:text-sm" %>
+              <%= link_to t(".sign_in"), new_session_path, class: "text-white hover:text-mist font-medium no-underline hover:underline text-xs sm:text-sm" %>
+              <%= link_to t(".sign_up"), new_registration_path, class: "text-white hover:text-mist font-medium no-underline hover:underline text-xs sm:text-sm" %>
             <% end %>
           </nav>
         </div>
@@ -51,8 +51,8 @@
     <% if authenticated? && !Current.user.email_confirmed? %>
       <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 w-full box-border">
         <div class="bg-[#fff7e0] text-[#8a5a00] border-l-4 border-[#8a5a00] p-4 text-sm font-medium flex flex-wrap items-center justify-between gap-2">
-          <span>Please confirm your email address.</span>
-          <%= button_to "Resend confirmation email", email_confirmation_path, method: :post, class: "underline bg-transparent border-0 cursor-pointer font-medium p-0 text-[#8a5a00]" %>
+          <span><%= t(".confirm_email") %></span>
+          <%= button_to t(".resend_confirmation"), email_confirmation_path, method: :post, class: "underline bg-transparent border-0 cursor-pointer font-medium p-0 text-[#8a5a00]" %>
         </div>
       </div>
     <% end %>
@@ -65,9 +65,9 @@
     <% unless hotwire_native_app? %>
       <footer class="border-t border-rule mt-auto py-6 bg-paper">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center text-sm text-muted flex flex-wrap justify-center items-center gap-x-6 gap-y-2">
-          <span>&copy; <%= Time.current.year %> JumpStart Pro Plus. All rights reserved.</span>
-          <nav aria-label="Footer">
-            <%= link_to "API docs", api_docs_path, class: "inline-flex items-center min-h-[24px] text-action hover:underline" %>
+          <span><%= t(".copyright", year: Time.current.year, app_name: t("app_name")) %></span>
+          <nav aria-label="<%= t(".footer_nav") %>">
+            <%= link_to t(".api_docs"), api_docs_path, class: "inline-flex items-center min-h-[24px] text-action hover:underline" %>
           </nav>
         </div>
       </footer>

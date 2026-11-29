@@ -1,20 +1,18 @@
 <%# Shown on every page (web and inside the native apps) while staff impersonate a user. %>
 <% impersonated = Current.session %>
-<div id="impersonation-banner" role="region" aria-label="Impersonation" class="bg-warning-bg border-b border-rule w-full">
+<div id="impersonation-banner" role="region" aria-label="<%= t(".region") %>" class="bg-warning-bg border-b border-rule w-full">
   <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 box-border">
     <div class="border-l-4 border-warning-text pl-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-warning-text font-medium min-w-0">
       <p class="min-w-0 break-all m-0">
-        You are signed in as <strong><%= impersonated.user.email_address %></strong>
-        (staff: <%= impersonated.impersonator.email_address %>)
+        <%= t(".signed_in_as_html", user: impersonated.user.email_address, staff: impersonated.impersonator.email_address) %>
       </p>
       <span aria-hidden="true">&middot;</span>
-      <%= button_to "Stop", impersonation_path, method: :delete,
+      <%= button_to t(".stop"), impersonation_path, method: :delete,
             form: { class: "inline" },
-            aria: { label: "Stop impersonating #{impersonated.user.email_address}" },
+            aria: { label: t(".stop_label", email: impersonated.user.email_address) },
             class: "min-h-[44px] min-w-[44px] px-4 py-2 bg-paper text-ink border border-ink rounded-none cursor-pointer font-medium text-sm hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action" %>
       <p class="w-full m-0 font-normal">
-        Sensitive settings are unavailable. Ends automatically at
-        <time datetime="<%= impersonated.impersonation_expires_at.iso8601 %>"><%= l(impersonated.impersonation_expires_at, format: :short) %></time>.
+        <%= t(".ends_at_html", time: tag.time(l(impersonated.impersonation_expires_at, format: :short), datetime: impersonated.impersonation_expires_at.iso8601)) %>
       </p>
     </div>
   </div>

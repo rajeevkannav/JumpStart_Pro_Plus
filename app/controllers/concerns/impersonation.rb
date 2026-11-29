@@ -66,14 +66,14 @@ module Impersonation
 
       target = impersonated.user
       if end_impersonation(impersonated, action: "impersonation.expired")
-        redirect_to staff_user_path(target), alert: "Your impersonation of #{target.email_address} has expired.", status: :see_other
+        redirect_to staff_user_path(target), alert: t("flashes.impersonation.expired_for", email: target.email_address), status: :see_other
       else
-        redirect_to new_session_path, alert: "Your impersonation has expired. Please sign in again.", status: :see_other
+        redirect_to new_session_path, alert: t("flashes.impersonation.expired"), status: :see_other
       end
     end
 
     # Sends a request for a sensitive action made while impersonating away.
     def refuse_while_impersonating
-      redirect_to root_path, alert: "That isn't available while you're impersonating a user.", status: :see_other
+      redirect_to root_path, alert: t("flashes.impersonation.unavailable"), status: :see_other
     end
 end

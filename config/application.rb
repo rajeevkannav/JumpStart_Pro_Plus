@@ -35,6 +35,10 @@ module JumpstartProPlus
     # own HTTP basic auth is off and no credentials are configured for it.
     # It reads jobs straight from the Solid Queue tables in the primary
     # database; it never starts a worker or polls in the background.
+    # English only for now (no locale switcher); <html lang> follows I18n.locale.
+    config.i18n.available_locales = [ :en ]
+    config.i18n.default_locale = :en
+
     config.mission_control.jobs.base_controller_class = "Staff::JobsBaseController"
     config.mission_control.jobs.http_basic_auth_enabled = false
     config.mission_control.jobs.adapters = [ :solid_queue ]

@@ -1,14 +1,14 @@
-<% content_for :title, "API tokens" %>
+<% content_for :title, t(".title") %>
 <div class="w-full min-w-0">
   <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
     <div class="min-w-0">
-      <p class="text-xs uppercase tracking-widest text-muted font-medium mb-1">Account Security</p>
-      <h1 class="font-serif text-3xl text-ink font-normal">API tokens</h1>
-      <p class="mt-3 text-muted">Personal tokens let scripts and integrations use the API as you. Creating or revoking one requires confirming it's you.</p>
-      <p class="mt-2 text-sm text-muted break-words">Send <code class="font-mono">Authorization: Bearer &lt;token&gt;</code> to <code class="font-mono">GET /api/v1/me</code>, <code class="font-mono">/api/v1/accounts</code> or <code class="font-mono">/api/v1/accounts/:id</code>. Limit: 60 requests a minute per token. Apps that sign in through the API get a token named after the device; it is listed here and you can revoke it.</p>
-      <p class="mt-2 text-sm"><%= link_to "Read the API reference", api_docs_path, class: "text-action hover:underline font-medium" %></p>
+      <p class="text-xs uppercase tracking-widest text-muted font-medium mb-1"><%= t(".eyebrow") %></p>
+      <h1 class="font-serif text-3xl text-ink font-normal"><%= t(".heading") %></h1>
+      <p class="mt-3 text-muted"><%= t(".intro") %></p>
+      <p class="mt-2 text-sm text-muted break-words"><%= t(".usage_html") %></p>
+      <p class="mt-2 text-sm"><%= link_to t(".api_reference"), api_docs_path, class: "text-action hover:underline font-medium" %></p>
     </div>
-    <%= link_to "New API token", new_settings_api_token_path,
+    <%= link_to t(".new_token"), new_settings_api_token_path,
           class: "inline-flex items-center min-h-[44px] bg-action hover:bg-action-hover text-white font-medium py-2 px-4 rounded-none no-underline text-base focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" %>
   </div>
 
@@ -19,41 +19,42 @@
           <div class="min-w-0">
             <p class="font-medium text-ink break-words">
               <%= api_token.name %>
-              <% status_class = { "Active" => "text-success", "Expired" => "text-warning-text", "Revoked" => "text-danger" }.fetch(api_token.status) %>
-              <span class="ml-2 text-xs uppercase tracking-widest font-medium <%= status_class %>"><%= api_token.status %></span>
+              <% status = api_token.status.downcase %>
+              <% status_class = { "active" => "text-success", "expired" => "text-warning-text", "revoked" => "text-danger" }.fetch(status) %>
+              <span class="ml-2 text-xs uppercase tracking-widest font-medium <%= status_class %>"><%= t(".status.#{status}") %></span>
             </p>
             <p class="text-sm text-muted break-words">
-              Created <time datetime="<%= api_token.created_at.iso8601 %>"><%= l(api_token.created_at.to_date, format: :long) %></time>
+              <%= t(".created_html", time: tag.time(l(api_token.created_at.to_date, format: :long), datetime: api_token.created_at.iso8601)) %>
               &middot;
               <% if api_token.last_used_at %>
-                Last used <time datetime="<%= api_token.last_used_at.iso8601 %>"><%= l(api_token.last_used_at, format: :long) %></time>
+                <%= t(".last_used_html", time: tag.time(l(api_token.last_used_at, format: :long), datetime: api_token.last_used_at.iso8601)) %>
               <% else %>
-                Never used
+                <%= t(".never_used") %>
               <% end %>
               &middot;
               <% if api_token.revoked? %>
-                Revoked <time datetime="<%= api_token.revoked_at.iso8601 %>"><%= l(api_token.revoked_at.to_date, format: :long) %></time>
+                <%= t(".revoked_html", time: tag.time(l(api_token.revoked_at.to_date, format: :long), datetime: api_token.revoked_at.iso8601)) %>
               <% elsif api_token.expires_at %>
-                <%= api_token.expired? ? "Expired" : "Expires" %> <time datetime="<%= api_token.expires_at.iso8601 %>"><%= l(api_token.expires_at.to_date, format: :long) %></time>
+                <%= t(api_token.expired? ? ".expired_html" : ".expires_html", time: tag.time(l(api_token.expires_at.to_date, format: :long), datetime: api_token.expires_at.iso8601)) %>
               <% else %>
-                Never expires
+                <%= t(".never_expires") %>
               <% end %>
             </p>
           </div>
           <% if api_token.active? %>
-            <%= button_to "Revoke", settings_api_token_path(api_token), method: :delete,
-                  aria: { label: "Revoke #{api_token.name}" },
-                  form: { data: { turbo_confirm: "Revoke \"#{api_token.name}\"? Anything using it will stop working." } },
+            <%= button_to t(".revoke"), settings_api_token_path(api_token), method: :delete,
+                  aria: { label: t(".revoke_label", name: api_token.name) },
+                  form: { data: { turbo_confirm: t(".revoke_confirm", name: api_token.name) } },
                   class: "min-h-[44px] px-4 py-2 bg-paper text-danger border border-danger rounded-none cursor-pointer font-medium text-sm hover:bg-mist focus-visible:outline-2 focus-visible:outline-action" %>
           <% end %>
         </li>
       <% end %>
     </ul>
   <% else %>
-    <p class="border-y border-rule py-4 text-muted">You don't have any API tokens yet.</p>
+    <p class="border-y border-rule py-4 text-muted"><%= t(".empty") %></p>
   <% end %>
 
   <p class="mt-10">
-    <%= link_to "Back to settings", settings_sessions_path, class: "text-action hover:underline font-medium" %>
+    <%= link_to t(".back"), settings_sessions_path, class: "text-action hover:underline font-medium" %>
   </p>
 </div>

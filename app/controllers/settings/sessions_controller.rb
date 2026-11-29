@@ -13,12 +13,12 @@ module Settings
 
     def destroy
       other_sessions.find(params[:id]).destroy
-      redirect_to settings_sessions_path, notice: "That session has been signed out."
+      redirect_to settings_sessions_path, notice: t("flashes.settings.sessions.signed_out")
     end
 
     def destroy_others
       other_sessions.destroy_all
-      redirect_to settings_sessions_path, notice: "All other sessions have been signed out."
+      redirect_to settings_sessions_path, notice: t("flashes.settings.sessions.others_signed_out")
     end
 
     private

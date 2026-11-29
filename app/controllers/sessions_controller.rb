@@ -3,8 +3,8 @@ class SessionsController < ApplicationController
   allow_search_indexing only: :new
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> {
     respond_to do |format|
-      format.html { redirect_to new_session_path, alert: "Try again later." }
-      format.json { render json: { error: "Try again later." }, status: :too_many_requests }
+      format.html { redirect_to new_session_path, alert: t("flashes.rate_limited") }
+      format.json { render json: { error: t("flashes.rate_limited") }, status: :too_many_requests }
     end
   }
 
@@ -17,7 +17,7 @@ class SessionsController < ApplicationController
         start_two_factor_challenge_for user
         respond_to do |format|
           format.html { redirect_to new_session_two_factor_path }
-          format.json { render json: { error: "Two-factor code required." }, status: :unauthorized }
+          format.json { render json: { error: t("flashes.sessions.two_factor_required") }, status: :unauthorized }
         end
       else
         clear_two_factor_challenge
@@ -26,8 +26,8 @@ class SessionsController < ApplicationController
       end
     else
       respond_to do |format|
-        format.html { redirect_to new_session_path, alert: "Try another email address or password." }
-        format.json { render json: { error: "Invalid credentials." }, status: :unprocessable_entity }
+        format.html { redirect_to new_session_path, alert: t("flashes.sessions.invalid_credentials") }
+        format.json { render json: { error: t("flashes.sessions.invalid_credentials_json") }, status: :unprocessable_entity }
       end
     end
   end
@@ -38,7 +38,7 @@ class SessionsController < ApplicationController
     if Current.session.impersonated?
       target = Current.session.user
       if end_impersonation(Current.session, action: "impersonation.stop")
-        return redirect_to(staff_user_path(target), notice: "You stopped impersonating #{target.email_address}.", status: :see_other)
+        return redirect_to(staff_user_path(target), notice: t("flashes.sessions.impersonation_stopped", email: target.email_address), status: :see_other)
       end
     else
       terminate_session

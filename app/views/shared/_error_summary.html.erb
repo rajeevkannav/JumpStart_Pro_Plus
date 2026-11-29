@@ -1,6 +1,6 @@
 <% if record.errors.any? %>
   <div class="bg-mist border-l-4 border-danger p-4 mb-6 text-sm" role="alert" id="error_explanation">
-    <h2 class="font-medium text-danger mb-2"><%= pluralize(record.errors.count, "error") %> prevented saving:</h2>
+    <h2 class="font-medium text-danger mb-2"><%= t(".heading", count: record.errors.count) %></h2>
     <ul class="list-disc list-inside space-y-1 text-ink">
       <% record.errors.each do |error| %>
         <li>

@@ -4,7 +4,7 @@ module Settings
   # id or user param can reach anyone else's preferences.
   class NotificationsController < ApplicationController
     rate_limit to: 20, within: 1.minute, only: :update, with: -> {
-      redirect_to settings_notifications_path, alert: "Try again later."
+      redirect_to settings_notifications_path, alert: t("flashes.rate_limited")
     }
 
     def show
@@ -13,7 +13,7 @@ module Settings
 
     def update
       Current.user.update_email_preferences!(preference_params)
-      redirect_to settings_notifications_path, notice: "Email notification settings saved."
+      redirect_to settings_notifications_path, notice: t("flashes.settings.notifications.saved")
     end
 
     private

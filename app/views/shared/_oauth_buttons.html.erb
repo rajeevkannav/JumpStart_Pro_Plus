@@ -9,7 +9,7 @@
     <ul role="list" class="space-y-3">
       <% providers.each do |provider| %>
         <li>
-          <%= button_to "#{label} #{OauthProviders.name_for(provider)}", "/auth/#{provider}",
+          <%= button_to t(".button", label: label, provider: OauthProviders.name_for(provider)), "/auth/#{provider}",
                 method: :post, params: (origin ? { origin: origin } : {}), data: { turbo: false },
                 form_class: "w-full",
                 class: "w-full min-h-[44px] px-4 py-2 bg-paper text-ink border border-ink rounded-none cursor-pointer font-medium text-base hover:bg-mist focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" %>

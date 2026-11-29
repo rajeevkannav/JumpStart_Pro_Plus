@@ -25,7 +25,7 @@ module Sessions
         start_new_session_for @pending_user
         redirect_to after_authentication_url
       else
-        flash.now[:alert] = "That code didn't match. Enter a code from your authenticator app or an unused recovery code."
+        flash.now[:alert] = t("flashes.session_two_factors.code_mismatch")
         render :new, status: :unprocessable_entity
       end
     end
@@ -36,11 +36,11 @@ module Sessions
         return if @pending_user
 
         clear_two_factor_challenge
-        redirect_to new_session_path, alert: "Your sign-in timed out. Please sign in again."
+        redirect_to new_session_path, alert: t("flashes.session_two_factors.timed_out")
       end
 
       def too_many_attempts
-        flash.now[:alert] = "Too many attempts. Wait a few minutes and try again."
+        flash.now[:alert] = t("flashes.session_two_factors.too_many_attempts")
         render :new, status: :too_many_requests
       end
   end

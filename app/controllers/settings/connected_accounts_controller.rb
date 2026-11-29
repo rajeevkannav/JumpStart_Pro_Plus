@@ -5,7 +5,7 @@ module Settings
   class ConnectedAccountsController < ApplicationController
     require_sudo only: :destroy
     rate_limit to: 10, within: 3.minutes, only: :destroy, with: -> {
-      redirect_to settings_connected_accounts_path, alert: "Try again later."
+      redirect_to settings_connected_accounts_path, alert: t("flashes.rate_limited")
     }
 
     def index
@@ -19,10 +19,10 @@ module Settings
 
       if Current.user.can_disconnect?(connected_account)
         connected_account.destroy!
-        redirect_to settings_connected_accounts_path, notice: "#{connected_account.provider_name} is disconnected."
+        redirect_to settings_connected_accounts_path, notice: t("flashes.settings.connected_accounts.disconnected", provider: connected_account.provider_name)
       else
         redirect_to settings_connected_accounts_path,
-          alert: "#{connected_account.provider_name} is your only way to sign in. Set a password (use \"Forgot password?\" on the sign-in page) or connect another account first."
+          alert: t("flashes.settings.connected_accounts.only_sign_in", provider: connected_account.provider_name)
       end
     end
 
