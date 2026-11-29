@@ -104,5 +104,8 @@ Each user picks which notifications are also emailed at `/settings/notifications
 
 Emails go through `NotificationMailer` with `deliver_later`, so they use Resend like the other mail. They are sent only after the change commits, only to confirmed addresses, and the switch is checked again at send time. Every email links to `/settings/notifications`.
 
+## Accessibility checks
+`npm run test:e2e` runs Playwright (Chromium) against the app in the test environment, on the test database and a spare port (`E2E_PORT`, default 3217). It visits every core page signed out, signed in and as staff, at 1280px and 320px wide, and fails on any axe violation (WCAG 2.0/2.1/2.2 A and AA) or any horizontal overflow. Test users and their password are generated at run time; the test database is emptied before and after the run, so Minitest fixtures load cleanly afterwards.
+
 ## License
 [MIT](LICENSE)
