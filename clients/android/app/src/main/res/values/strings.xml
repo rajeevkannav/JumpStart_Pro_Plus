@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">JumpStart</string>
+
+    <string name="tab_home">Home</string>
+    <string name="tab_notifications">Notifications</string>
+    <string name="tab_account">Account</string>
+
+    <string name="error_offline_title">You\'re offline</string>
+    <string name="error_offline_message">Check your internet connection, then try again.</string>
+    <string name="error_unavailable_title">We couldn\'t load this page</string>
+    <string name="error_unavailable_message">The server took too long to respond or is having a problem. Please try again in a moment.</string>
+    <string name="error_retry">Try again</string>
 </resources>

@@ -58,6 +58,7 @@ dependencies {
     implementation(libs.hotwire.navigation.fragments)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
+    implementation(libs.androidx.browser)
 
     testImplementation(libs.junit)
 }

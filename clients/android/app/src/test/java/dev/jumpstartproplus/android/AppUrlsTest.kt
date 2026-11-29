@@ -59,6 +59,15 @@ class AppUrlsTest {
     }
 
     @Test
+    fun buildsUrlsForAppPaths() {
+        val urls = AppUrls("https://staging.example.test/")
+
+        assertEquals("https://staging.example.test/account", urls.urlFor("/account"))
+        assertEquals("https://staging.example.test/", urls.urlFor("/"))
+        assertThrows(IllegalArgumentException::class.java) { urls.urlFor("account") }
+    }
+
+    @Test
     fun rejectsCleartextUrls() {
         assertThrows(IllegalArgumentException::class.java) {
             AppUrls("http://staging.example.test")
