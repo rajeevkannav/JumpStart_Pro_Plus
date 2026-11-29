@@ -1,0 +1,10 @@
+<p style="font-family: Georgia, 'Times New Roman', serif; font-size: 20px; color: #051c2c;"><%= @message %></p>
+<% if @notification.account %>
+  <p style="color: #4b5a66;">Account: <%= @notification.account.name %></p>
+<% end %>
+<p><%= link_to "View details", @link, style: "color: #2251ff;" %></p>
+<hr style="border: 0; border-top: 1px solid #d9dee3;">
+<p style="font-size: 13px; color: #4b5a66;">
+  You get this email because email is on for this kind of notification.
+  <%= link_to "Manage email notifications", settings_notifications_url, style: "color: #2251ff;" %>
+</p>
