@@ -11,25 +11,14 @@
 # answers 404. An account with an active subscription can't start another.
 module Accounts
   class CheckoutsController < ApplicationController
-    prepend_before_action :require_billing_enabled
+    # 404 while billing is off; Stripe.js allowed on these pages only.
+    include StripeEmbeddedCheckout
     before_action :set_account
     require_sudo
     before_action :refuse_second_subscription, only: :new
     rate_limit to: 10, within: 10.minutes, only: :new, with: -> {
       redirect_to account_billing_path(params[:account_id]), alert: "Too many checkout attempts. Try again later."
     }
-
-    # Stripe.js runs only on these pages, on top of the app-wide policy in
-    # config/initializers/content_security_policy.rb. js.stripe.com is the
-    # only extra script source; the rest is what Embedded Checkout's iframe
-    # and API calls need.
-    content_security_policy do |policy|
-      sources = ->(directive) { Array(policy.directives[directive]) }
-      policy.script_src(*sources.("script-src"), Billing::STRIPE_JS_ORIGIN)
-      policy.frame_src(*sources.("frame-src"), *Billing::STRIPE_FRAME_SOURCES)
-      policy.connect_src(*sources.("connect-src"), *Billing::STRIPE_CONNECT_SOURCES)
-      policy.img_src(*sources.("img-src"), "https://*.stripe.com")
-    end
 
     def new
       @plan = Plan.available.find { |plan| plan.paid? && plan.id == params[:plan].to_s } || raise(ActiveRecord::RecordNotFound)
@@ -56,10 +45,6 @@ module Accounts
     end
 
     private
-      def require_billing_enabled
-        raise ActiveRecord::RecordNotFound unless Billing.enabled?
-      end
-
       def set_account
         @account = Current.user.owned_accounts.find(params[:account_id])
       end

@@ -50,6 +50,7 @@ Billing stays off, and every billing page and the webhook endpoint answer 404, u
 | `STRIPE_PUBLIC_KEY` | Stripe **test** publishable key (`pk_test_…`) |
 | `STRIPE_SECRET_KEY` | Stripe **test** secret key (`sk_test_…`) |
 | `STRIPE_PRICE_PRO_MONTHLY`, `STRIPE_PRICE_PRO_YEARLY` | Test-mode price ids (`price_…`); a plan without one is hidden |
+| `STRIPE_PRICE_SUPPORT_PACK` | Test-mode **one-time** price id (`price_…`) of the Support pack; without it the pack is hidden and its pages return 404 |
 | `STRIPE_WEBHOOK_SECRET` | Signing secret of the webhook endpoint below (`whsec_…`) |
 
 **Webhook endpoint** (keeps subscriptions in sync when they renew, fail, or are cancelled in Stripe):
@@ -67,6 +68,11 @@ How it behaves:
 
 **Billing portal:** the owner's billing page has **Open billing portal** (sudo required), which opens Stripe's hosted portal to update the card, download invoices or cancel, then returns to the billing page. In the Stripe Dashboard (test mode), save the portal settings once under **Settings → Billing → Customer portal**, or Stripe refuses to open it. Cancelling there "at period end" shows **Cancels on <date>** on the billing page once the webhook arrives.
 - For local testing, run `stripe listen --forward-to localhost:3000/pay/webhooks/stripe` and set `STRIPE_WEBHOOK_SECRET` to the secret it prints.
+
+**Support pack and receipts:**
+- The owner's billing page offers a **Support pack**, a one-time purchase through Stripe Embedded Checkout (`mode: payment`, sudo required). In Stripe (test mode), create a product with a **one-off** price and set `STRIPE_PRICE_SUPPORT_PACK` to its id.
+- Every successful charge (support pack or subscription) gets a PDF receipt with the account name, billing email, amount, date and the card's last 4 digits only. The owner downloads it from **Receipts** on the billing page (`/accounts/:account_id/billing/receipts/:id.pdf`). Everyone else gets a 404.
+- The receipt is also emailed to the billing email when the `charge.succeeded` webhook arrives, once per charge even if Stripe delivers the event more than once. Production uses the test mail delivery method, so no email leaves the app until a mail provider is configured.
 
 ## License
 [MIT](LICENSE)

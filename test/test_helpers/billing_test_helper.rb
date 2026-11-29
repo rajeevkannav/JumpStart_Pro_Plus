@@ -6,7 +6,7 @@
 module BillingTestHelper
   BILLING_ENV = [
     Billing::PUBLIC_KEY_ENV, Billing::SECRET_KEY_ENV, Billing::WEBHOOK_SECRET_ENV,
-    "STRIPE_PRICE_PRO_MONTHLY", "STRIPE_PRICE_PRO_YEARLY"
+    "STRIPE_PRICE_PRO_MONTHLY", "STRIPE_PRICE_PRO_YEARLY", SupportPack::PRICE_ENV
   ].freeze
 
   # Stands in for StripeCheckout in tests. #start records a pending session
@@ -29,7 +29,7 @@ module BillingTestHelper
 
     def complete(account:, session_id:)
       session = @sessions[session_id]
-      return unless session && session[:account_id] == account.id
+      return unless session && session[:mode].nil? && session[:account_id] == account.id
 
       @sessions.delete(session_id)
       account.set_payment_processor(:fake_processor, allow_fake: true)
@@ -38,6 +38,33 @@ module BillingTestHelper
 
     def last_session_id
       started.last&.fetch(:session_id)
+    end
+
+    # One-time payments (the support pack): #start_payment records a pending
+    # session; #complete_payment (the return page) records a paid charge for
+    # that same account and product through Pay's fake processor.
+    def payments_started
+      @payments_started ||= []
+    end
+
+    def start_payment(account:, price_id:, product:, description:, return_url:)
+      id = "cs_test_#{SecureRandom.alphanumeric(24)}"
+      @sessions[id] = { account_id: account.id, price_id: price_id, product: product, mode: "payment" }
+      payments_started << { account: account, price_id: price_id, product: product, description: description, return_url: return_url, session_id: id }
+      StripeCheckout::Session.new(id: id, client_secret: [ id, "secret", SecureRandom.alphanumeric(16) ].join("_"))
+    end
+
+    def complete_payment(account:, session_id:, product:)
+      session = @sessions[session_id]
+      return unless session && session[:mode] == "payment" && session[:account_id] == account.id && session[:product] == product
+
+      @sessions.delete(session_id)
+      account.set_payment_processor(:fake_processor, allow_fake: true) unless account.payment_processor&.processor == "fake_processor"
+      account.payment_processor.charge(4900, currency: "usd", metadata: { "product" => product })
+    end
+
+    def last_payment_session_id
+      payments_started.last&.fetch(:session_id)
     end
 
     # Subscriptions "on Stripe", keyed by id, for #sync_subscription (the
@@ -123,9 +150,9 @@ module BillingTestHelper
     [ kind, mode, SecureRandom.alphanumeric(24) ].join("_")
   end
 
-  # Test-mode keys, plus price ids for the paid plans (pass prices: [] to
-  # leave them unset).
-  def enable_billing(prices: %w[ STRIPE_PRICE_PRO_MONTHLY STRIPE_PRICE_PRO_YEARLY ])
+  # Test-mode keys, plus price ids for the paid plans and the support pack
+  # (pass prices: [] to leave them unset).
+  def enable_billing(prices: [ "STRIPE_PRICE_PRO_MONTHLY", "STRIPE_PRICE_PRO_YEARLY", SupportPack::PRICE_ENV ])
     ENV[Billing::PUBLIC_KEY_ENV] = stripe_key("pk", "test")
     ENV[Billing::SECRET_KEY_ENV] = stripe_key("sk", "test")
     prices.each { |key| ENV[key] = "price_#{SecureRandom.alphanumeric(14)}" }

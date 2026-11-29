@@ -1,6 +1,6 @@
 # The billing page of an account: its current plan, when it renews or ends,
-# the plans on offer, its invoices (Pay charges) and a button to Stripe's
-# billing portal.
+# the plans on offer, the one-time support pack (when its price is set), its
+# invoices (Pay charges), PDF receipts and a button to Stripe's billing portal.
 #
 #   GET /accounts/:account_id/billing
 #
@@ -21,7 +21,9 @@ module Accounts
       @subscription = @account.active_subscription
       @plan = Plan.for(@account)
       @plans = Plan.available
-      @charges = @account.pay_charges.order(created_at: :desc, id: :desc).limit(INVOICE_LIMIT)
+      @charges = @account.pay_charges.includes(:subscription).order(created_at: :desc, id: :desc).limit(INVOICE_LIMIT).to_a
+      @receipt_charges = @charges.select { |charge| ChargeReceipt.available?(charge) }
+      @support_pack_available = SupportPack.available?
     end
 
     private

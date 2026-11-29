@@ -1,0 +1,121 @@
+# The PDF receipt of one successful Pay::Charge, built with the receipts gem
+# (the PDF library Pay's receipts use) and Pay's business name.
+#
+#   receipt = ChargeReceipt.new(charge)
+#   receipt.render      # PDF bytes
+#   receipt.filename    # "receipt-2026-11-02-42.pdf"
+#   receipt.email_once  # emails it to the billing email, once per charge
+#
+# A receipt shows the account name and billing email, what was paid for,
+# the amount, the date and the card's last 4 digits only. Everything comes
+# from the stored charge: rendering never calls Stripe.
+class ChargeReceipt
+  # Rows of a receipt and of the PDF table are Prawn inline-formatted text,
+  # so text from the database is escaped before it is placed in them.
+  PRAWN_ESCAPES = { "&" => "&amp;", "<" => "&lt;", ">" => "&gt;" }.freeze
+
+  # Paid (and not failed or pending) charges with an amount have a receipt.
+  # Charges from Pay's fake processor have no Stripe status and count as paid.
+  def self.available?(charge)
+    status = charge.object.is_a?(Hash) ? charge.object["status"].to_s : ""
+    charge.amount.to_i.positive? && (status.empty? || status == "succeeded")
+  end
+
+  attr_reader :charge
+
+  def initialize(charge)
+    @charge = charge
+  end
+
+  def account
+    charge.customer.owner
+  end
+
+  def number
+    "#{charge.created_at.strftime("%Y%m%d")}-#{charge.id}"
+  end
+
+  def filename
+    "receipt-#{charge.created_at.to_date.iso8601}-#{charge.id}.pdf"
+  end
+
+  def date
+    I18n.l(charge.created_at.to_date, format: :long)
+  end
+
+  def amount
+    format_amount(charge.amount)
+  end
+
+  def amount_refunded
+    format_amount(charge.amount_refunded) if charge.refunded?
+  end
+
+  # "Support pack", "Pro monthly subscription", or a generic payment line.
+  def description
+    if SupportPack.charge?(charge)
+      SupportPack::NAME
+    elsif (subscription = charge.subscription)
+      "#{(Plan.find_by_price_id(subscription.processor_plan) || Plan.unlisted).name} subscription"
+    else
+      "Payment to #{Pay.business_name}"
+    end
+  end
+
+  # "Visa ending in 4242". Only the last 4 digits are ever shown.
+  def payment_method
+    last4 = charge.last4.to_s.gsub(/\D/, "").last(4)
+    brand = charge.brand.to_s.strip.titleize.presence || "Card"
+    last4.present? ? "#{brand} ending in #{last4}" : brand
+  end
+
+  # Account name, then the billing email (the owner's email).
+  def recipient
+    [ account&.name, account&.email ].compact_blank
+  end
+
+  def details
+    [ [ "Receipt number", number ], [ "Date paid", date ], [ "Payment method", payment_method ] ]
+  end
+
+  def line_items
+    items = [ [ "Description", "Amount" ], [ description, amount ], [ "Amount paid", amount ] ]
+    items << [ "Refunded", amount_refunded ] if amount_refunded
+    items
+  end
+
+  def render
+    pdf.render
+  end
+
+  # Emails the receipt to the billing email, unless it was emailed before.
+  # receipt_emailed_at is claimed in one UPDATE, so concurrent or repeated
+  # webhooks for the same charge send it once. Returns true when it was sent.
+  def email_once
+    return false unless self.class.available?(charge) && account&.email.present?
+    return false unless Pay::Charge.where(id: charge.id, receipt_emailed_at: nil).update_all(receipt_emailed_at: Time.current) == 1
+
+    ReceiptMailer.with(charge: charge).receipt.deliver_now
+    true
+  end
+
+  private
+    def pdf
+      Receipts::Receipt.new(
+        title: "Receipt",
+        company: { name: escape(Pay.business_name), address: "Stripe test mode: no real card was charged.", email: nil, display: [ :address ] },
+        details: details.map { |label, value| [ "<b>#{escape(label)}</b>", escape(value) ] },
+        recipient: recipient.each_with_index.map { |line, index| index.zero? ? "<b>#{escape(line)}</b>" : escape(line) },
+        line_items: line_items.each_with_index.map { |row, index| index.zero? || index >= 2 ? row.map { |cell| "<b>#{escape(cell)}</b>" } : row.map { |cell| escape(cell) } },
+        footer: "Thank you for your payment. Keep this receipt for your records."
+      )
+    end
+
+    def escape(text)
+      text.to_s.gsub(/[&<>]/, PRAWN_ESCAPES)
+    end
+
+    def format_amount(cents)
+      Pay::Currency.format(cents.to_i, currency: charge.currency.presence || "usd")
+    end
+end

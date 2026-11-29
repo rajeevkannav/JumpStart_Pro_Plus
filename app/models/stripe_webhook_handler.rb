@@ -9,7 +9,8 @@
 #   invoice.payment_succeeded       clears that flag
 #   charge.succeeded                creates or updates the Pay::Charge
 #   charge.failed                     (listed under "Invoices" on the
-#   charge.refunded                   billing page)
+#   charge.refunded                   billing page); a succeeded charge's
+#                                     PDF receipt is emailed once
 #
 # Events are matched to an account only through a Pay::Customer this app
 # already created for it (Stripe customer id), so an event can never reach
@@ -47,7 +48,8 @@ class StripeWebhookHandler
     when "customer.subscription.deleted" then subscription_deleted(object)
     when "invoice.payment_failed" then payment_failed(object, Time.zone.at(event.created))
     when "invoice.payment_succeeded" then payment_succeeded(object)
-    when "charge.succeeded", "charge.failed", "charge.refunded" then sync_charge(object)
+    when "charge.succeeded" then charge_succeeded(object)
+    when "charge.failed", "charge.refunded" then sync_charge(object)
     end
   end
 
@@ -91,6 +93,13 @@ class StripeWebhookHandler
     def payment_succeeded(invoice)
       customer = pay_customer(invoice.customer) or return
       customer.owner.update!(payment_failed_at: nil) if customer.owner.payment_failed_at?
+    end
+
+    # Records the charge, then emails its PDF receipt to the billing email
+    # (once per charge, however often Stripe delivers the event).
+    def charge_succeeded(charge)
+      pay_charge = sync_charge(charge)
+      ChargeReceipt.new(pay_charge).email_once if pay_charge && charge.status == "succeeded"
     end
 
     # Pay re-reads the charge's invoice from Stripe when it has a payment
