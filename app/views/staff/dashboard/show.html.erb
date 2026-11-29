@@ -37,6 +37,40 @@
     </dl>
   </section>
 
+  <section class="mt-12" aria-labelledby="database-heading" id="staff-database">
+    <h2 id="database-heading" class="font-serif text-2xl text-ink font-normal">Database</h2>
+    <% over_threshold = @database_size_bytes >= @database_warn_bytes %>
+    <dl class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-b border-rule py-4">
+      <div class="min-w-0" id="staff-database-size">
+        <dt class="text-xs uppercase tracking-widest text-muted font-medium">Size</dt>
+        <dd class="mt-1 font-serif text-3xl text-ink"><%= number_to_human_size(@database_size_bytes) %></dd>
+      </div>
+      <div class="min-w-0" id="staff-database-threshold">
+        <dt class="text-xs uppercase tracking-widest text-muted font-medium">Warning threshold</dt>
+        <dd class="mt-1 font-serif text-3xl text-ink"><%= number_to_human_size(@database_warn_bytes) %></dd>
+      </div>
+    </dl>
+    <% if over_threshold %>
+      <div class="mt-4 bg-warning-bg border-l-4 border-warning-text px-4 py-3" id="staff-database-warning" role="status">
+        <p class="text-ink">The database is at or above the warning threshold. Purge or archive data before it reaches the plan limit.</p>
+      </div>
+    <% end %>
+
+    <h3 class="mt-8 text-xs uppercase tracking-widest text-muted font-medium" id="largest-tables-heading">Largest tables</h3>
+    <% if @largest_tables.any? %>
+      <ol class="mt-2 border-t border-rule" aria-labelledby="largest-tables-heading">
+        <% @largest_tables.each do |table| %>
+          <li class="staff-database-table border-b border-rule py-3 flex flex-wrap items-baseline justify-between gap-2">
+            <span class="font-medium text-ink break-all min-w-0"><%= table.name %></span>
+            <span class="text-sm text-muted"><%= number_to_human_size(table.bytes) %></span>
+          </li>
+        <% end %>
+      </ol>
+    <% else %>
+      <p class="mt-2 text-muted">No tables found.</p>
+    <% end %>
+  </section>
+
   <section class="mt-12" aria-labelledby="recent-users-heading">
     <h2 id="recent-users-heading" class="font-serif text-2xl text-ink font-normal">Newest users</h2>
     <% if @recent_users.any? %>

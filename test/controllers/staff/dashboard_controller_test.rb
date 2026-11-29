@@ -68,6 +68,63 @@ class Staff::DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes emails, "one@example.com"
   end
 
+  def with_warn_threshold(value)
+    original = ENV["DATABASE_SIZE_WARN_MB"]
+    ENV["DATABASE_SIZE_WARN_MB"] = value
+    yield
+  ensure
+    original.nil? ? ENV.delete("DATABASE_SIZE_WARN_MB") : ENV["DATABASE_SIZE_WARN_MB"] = original
+  end
+
+  test "staff see the database size and the five largest tables" do
+    sign_in_as @staff
+    get staff_dashboard_path
+    assert_response :success
+
+    assert_select "#database-heading", "Database"
+    assert_select "#staff-database-size dd", /\d/
+    assert_select "#staff-database-threshold dd", "400 MB"
+    names = css_select(".staff-database-table span:first-child").map { |node| node.text.strip }
+    assert_equal DatabaseStats.largest_tables.map(&:name), names
+    assert_operator names.size, :<=, 5
+    assert_select "#staff-database-warning", count: 0
+  end
+
+  test "staff see a warning when the database is at or above the threshold" do
+    with_warn_threshold("1") do
+      sign_in_as @staff
+      get staff_dashboard_path
+    end
+    assert_response :success
+    assert_select "#staff-database-warning", /at or above the warning threshold/
+  end
+
+  test "signed-out visitors and non-staff get a 404 even when the database is over the threshold" do
+    with_warn_threshold("1") do
+      get staff_dashboard_path
+      assert_response :not_found
+
+      sign_in_as users(:one)
+      get staff_dashboard_path
+      assert_response :not_found
+    end
+  end
+
+  test "staff see the database size warning in their notifications; others don't" do
+    DatabaseSizeWatchdogJob.perform_now(size_bytes: 450.megabytes, threshold_mb: 400)
+
+    sign_in_as @staff
+    get notifications_path
+    assert_response :success
+    assert_select "a[href=?]", staff_dashboard_path, text: /The database is 450.0 MB/
+    delete session_path
+
+    sign_in_as users(:one)
+    get notifications_path
+    assert_response :success
+    assert_no_match "The database is", response.body
+  end
+
   test "the navbar shows a Staff link only to staff" do
     sign_in_as users(:one)
     get root_path

@@ -16,6 +16,9 @@ class User < ApplicationRecord
   has_many :notifications, class_name: "Noticed::Notification", as: :recipient, dependent: :delete_all
 
   OTP_ISSUER = "JumpStart Pro Plus".freeze
+  # Soft-deleted users are anonymised this long after deletion (PurgeDeletedUsersJob).
+  PURGE_AFTER = 30.days
+  PURGED_EMAIL_DOMAIN = "deleted.invalid".freeze
   # Accept the previous and next 30-second step to allow for clock drift.
   OTP_DRIFT = 30
 
@@ -68,11 +71,16 @@ class User < ApplicationRecord
     end
   end
 
-  # This user's notifications about accounts they still belong to. The
-  # notifications page and the bell only read through here, so nobody sees
-  # another user's notifications, or ones about an account they've left.
+  # This user's notifications about accounts they still belong to, plus
+  # app-wide staff notifications while they are staff. The notifications
+  # page and the bell only read through here, so nobody sees another user's
+  # notifications, or ones about an account they've left.
   def visible_notifications
-    notifications.joins(:event).where(noticed_events: { record_type: "Account", record_id: account_users.select(:account_id) })
+    scope = notifications.joins(:event)
+    about_accounts = scope.where(noticed_events: { record_type: "Account", record_id: account_users.select(:account_id) })
+    return about_accounts unless staff? && !deleted?
+
+    about_accounts.or(scope.where(noticed_events: { type: ApplicationNotifier::STAFF_NOTIFIERS, record_id: nil }))
   end
 
   # Email switches per notifier, with defaults for keys never saved.
@@ -106,6 +114,40 @@ class User < ApplicationRecord
 
   def deleted?
     deleted_at.present?
+  end
+
+  # The email a purged user is left with (see #purge!).
+  def self.purged_email_for(id)
+    "deleted-#{id}@#{PURGED_EMAIL_DOMAIN}"
+  end
+
+  # Users soft deleted more than PURGE_AFTER ago and not yet anonymised.
+  def self.purgeable(now: Time.current)
+    where(deleted_at: ...(now - PURGE_AFTER)).where.not("email_address LIKE ?", "%@#{PURGED_EMAIL_DOMAIN}")
+  end
+
+  def purged?
+    deleted? && email_address == self.class.purged_email_for(id)
+  end
+
+  # Anonymises a soft-deleted user for good: the row stays (accounts,
+  # memberships, audit events and billing records still point at it) but
+  # nothing personal or usable for signing in is left. Pay customers,
+  # charges and receipts belong to accounts and are kept.
+  def purge!
+    raise ArgumentError, "only soft-deleted users can be purged" unless deleted?
+
+    transaction do
+      sessions.delete_all
+      api_tokens.delete_all
+      connected_accounts.delete_all
+      recovery_codes.delete_all
+      notifications.delete_all
+      email = self.class.purged_email_for(id)
+      update_columns(email_address: email, password_digest: nil, otp_secret: nil, otp_enabled_at: nil,
+        notification_preferences: {}, updated_at: Time.current)
+      personal_account&.update_columns(name: email, updated_at: Time.current)
+    end
   end
 
   # Users have no name column: the part of their email before the "@".
