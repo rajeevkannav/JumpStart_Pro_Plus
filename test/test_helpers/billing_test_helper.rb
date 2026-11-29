@@ -8,14 +8,53 @@ module BillingTestHelper
     Billing::PUBLIC_KEY_ENV, Billing::SECRET_KEY_ENV, "STRIPE_PRICE_PRO_MONTHLY", "STRIPE_PRICE_PRO_YEARLY"
   ].freeze
 
+  # Stands in for StripeCheckout in tests. #start records a pending session
+  # for the account and plan; #complete (the return page) subscribes that
+  # same account through Pay's fake processor. Nothing reaches Stripe.
+  class FakeCheckout
+    attr_reader :started
+
+    def initialize
+      @sessions = {}
+      @started = []
+    end
+
+    def start(account:, plan:, return_url:)
+      id = "cs_test_#{SecureRandom.alphanumeric(24)}"
+      @sessions[id] = { account_id: account.id, price_id: plan.price_id }
+      @started << { account: account, plan: plan, return_url: return_url, session_id: id }
+      StripeCheckout::Session.new(id: id, client_secret: [ id, "secret", SecureRandom.alphanumeric(16) ].join("_"))
+    end
+
+    def complete(account:, session_id:)
+      session = @sessions[session_id]
+      return unless session && session[:account_id] == account.id
+
+      @sessions.delete(session_id)
+      account.set_payment_processor(:fake_processor, allow_fake: true)
+      account.payment_processor.subscribe(plan: session[:price_id])
+    end
+
+    def last_session_id
+      started.last&.fetch(:session_id)
+    end
+  end
+
   def self.included(base)
     base.setup do
       @stashed_billing_env = BILLING_ENV.to_h { |key| [ key, ENV[key] ] }
       BILLING_ENV.each { |key| ENV.delete(key) }
+      @stashed_checkout = Billing.checkout
+      Billing.checkout = FakeCheckout.new
     end
     base.teardown do
       @stashed_billing_env&.each { |key, value| value.nil? ? ENV.delete(key) : ENV[key] = value }
+      Billing.checkout = @stashed_checkout
     end
+  end
+
+  def fake_checkout
+    Billing.checkout
   end
 
   def stripe_key(kind, mode)

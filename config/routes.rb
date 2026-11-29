@@ -16,6 +16,9 @@ Rails.application.routes.draw do
     resource :switch, only: :create, module: :accounts
     # Plan and subscription of an account (owner only; 404 while billing is off).
     resource :billing, only: :show, module: :accounts
+    # Stripe Embedded Checkout for a paid plan (owner only, sudo; 404 while
+    # billing is off). show is the page Stripe returns to.
+    resource :checkout, only: %i[ new show ], module: :accounts
   end
   get "account", to: "accounts#show", as: :current_account
   # Older form-posted switch (account_id in the body); same controller.

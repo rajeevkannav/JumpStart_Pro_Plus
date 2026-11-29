@@ -15,6 +15,21 @@ module Billing
   TEST_PUBLIC_PREFIX = "pk_test_".freeze
   TEST_SECRET_PREFIX = "sk_test_".freeze
   LIVE_PREFIXES = %w[ pk_live_ sk_live_ rk_live_ ].freeze
+  # Stripe.js, the only third-party script the app loads (checkout page).
+  STRIPE_JS_ORIGIN = "https://js.stripe.com".freeze
+  STRIPE_JS_URL = "#{STRIPE_JS_ORIGIN}/v3/".freeze
+  # Frames and API hosts Stripe's Embedded Checkout needs (checkout page only).
+  STRIPE_FRAME_SOURCES = %w[ https://js.stripe.com https://*.js.stripe.com https://checkout.stripe.com https://hooks.stripe.com ].freeze
+  STRIPE_CONNECT_SOURCES = %w[ https://api.stripe.com https://checkout.stripe.com https://merchant-ui-api.stripe.com ].freeze
+
+  # The checkout gateway: StripeCheckout by default. Tests assign a fake.
+  class << self
+    attr_writer :checkout
+
+    def checkout
+      @checkout ||= StripeCheckout.new
+    end
+  end
 
   module_function
 
