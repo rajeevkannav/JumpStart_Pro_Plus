@@ -34,6 +34,9 @@
     <div class="flex flex-col py-1">
       <%= link_to "New team account", new_account_path, class: "flex items-center min-h-[44px] px-4 text-sm text-action font-medium hover:underline focus-visible:outline-2 focus-visible:outline-action focus-visible:-outline-offset-2" %>
       <%= link_to "Account", current_account_path, class: "flex items-center min-h-[44px] px-4 text-sm text-action hover:underline focus-visible:outline-2 focus-visible:outline-action focus-visible:-outline-offset-2" %>
+      <% if show_billing_link?(Current.account) %>
+        <%= link_to "Billing", account_billing_path(Current.account), class: "flex items-center min-h-[44px] px-4 text-sm text-action hover:underline focus-visible:outline-2 focus-visible:outline-action focus-visible:-outline-offset-2" %>
+      <% end %>
       <%= link_to "Accounts", accounts_path, class: "flex items-center min-h-[44px] px-4 text-sm text-action hover:underline focus-visible:outline-2 focus-visible:outline-action focus-visible:-outline-offset-2" %>
     </div>
   </div>

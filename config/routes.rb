@@ -14,6 +14,8 @@ Rails.application.routes.draw do
   resource :email_confirmation, only: [ :show, :create ]
   resources :accounts do
     resource :switch, only: :create, module: :accounts
+    # Plan and subscription of an account (owner only; 404 while billing is off).
+    resource :billing, only: :show, module: :accounts
   end
   get "account", to: "accounts#show", as: :current_account
   # Older form-posted switch (account_id in the body); same controller.

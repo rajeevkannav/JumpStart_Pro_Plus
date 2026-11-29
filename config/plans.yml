@@ -1,0 +1,33 @@
+# Plans on offer, in display order. Read by Plan (app/models/plan.rb).
+#
+# Each paid plan reads its Stripe price id from the env var in price_env.
+# A paid plan whose env var isn't set is hidden (never an error). Amounts are
+# for display; Stripe's price is what's charged.
+free:
+  name: Free
+  description: Everything you need to get started with your team.
+  amount: 0
+  currency: usd
+  features:
+    - Unlimited members
+    - Invitations and roles
+pro_monthly:
+  name: Pro monthly
+  description: For teams that rely on JumpStart Pro Plus every day.
+  amount: 1900
+  currency: usd
+  interval: month
+  price_env: STRIPE_PRICE_PRO_MONTHLY
+  features:
+    - Everything in Free
+    - Priority support
+pro_yearly:
+  name: Pro yearly
+  description: Pro, billed once a year. Two months free.
+  amount: 19000
+  currency: usd
+  interval: year
+  price_env: STRIPE_PRICE_PRO_YEARLY
+  features:
+    - Everything in Pro monthly
+    - Two months free
