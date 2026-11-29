@@ -32,7 +32,8 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  .account-switcher > summary::-webkit-details-marker {
+  .account-switcher > summary::-webkit-details-marker,
+  .notifications-bell > summary::-webkit-details-marker {
     display: none;
   }
 

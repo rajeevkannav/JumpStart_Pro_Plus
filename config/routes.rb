@@ -62,6 +62,10 @@ Rails.application.routes.draw do
   end
   # Published announcements for signed-in users; visiting marks them read.
   get "whats_new", to: "whats_new#show", as: :whats_new
+  # The signed-in user's own in-app notifications (others' are a 404).
+  resources :notifications, only: %i[ index update ] do
+    patch :mark_all_read, on: :collection
+  end
   # Stripe webhooks (signed with STRIPE_WEBHOOK_SECRET; 404 while billing is
   # off or no secret is set). Pay's path; Pay's engine itself isn't mounted.
   post "pay/webhooks/stripe", to: "stripe_webhooks#create", as: :stripe_webhook

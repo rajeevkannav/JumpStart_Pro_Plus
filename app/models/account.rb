@@ -14,6 +14,8 @@ class Account < ApplicationRecord
   has_many :users, through: :account_users
   has_many :sessions, dependent: :nullify
   has_many :invitations, class_name: "AccountInvitation", dependent: :delete_all
+  # In-app notifications about this account (see ApplicationNotifier).
+  has_many :notification_events, class_name: "Noticed::Event", as: :record, dependent: :destroy
 
   validates :name, presence: true, length: { maximum: 100 }
   validates :owner_id, uniqueness: { conditions: -> { where(personal: true) } }, if: :personal?
@@ -60,13 +62,18 @@ class Account < ApplicationRecord
 
   # Switches a membership between "member" and "admin". The owner's own role
   # can't change here and nobody becomes "owner" this way: that's
-  # transfer_ownership_to!.
+  # transfer_ownership_to!. The member is notified (RoleChangedNotifier) only
+  # when their role actually changes.
   def change_role!(membership, role)
     raise ArgumentError, "membership belongs to another account" unless membership.account_id == id
     raise MembershipError, "Choose member or admin." unless AccountUser::ASSIGNABLE_ROLES.include?(role.to_s)
     raise MembershipError, "The owner's role can't be changed. Transfer ownership instead." if membership.user_id == owner_id
+    return if membership.role == role.to_s
 
-    membership.update!(role: role.to_s)
+    transaction do
+      membership.update!(role: role.to_s)
+      RoleChangedNotifier.notify(account: self, recipient: membership.user, role: membership.role)
+    end
   end
 
   # Makes another existing member the owner. owner_id and both roles change
