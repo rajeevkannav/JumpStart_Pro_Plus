@@ -8,7 +8,7 @@
 module Accounts
   class SwitchesController < ApplicationController
     rate_limit to: 30, within: 1.minute, only: :create, with: -> {
-      redirect_to accounts_path, alert: "Try again later."
+      redirect_to accounts_path, alert: t("flashes.rate_limited")
     }
 
     def create
@@ -16,7 +16,7 @@ module Accounts
       Current.session.update!(account: account)
       Current.account = account
 
-      redirect_to current_account_path, notice: "Switched to #{account.name}."
+      redirect_to current_account_path, notice: t("flashes.accounts.switches.switched", account: account.name)
     end
   end
 end

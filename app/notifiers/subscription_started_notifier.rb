@@ -29,7 +29,7 @@ class SubscriptionStartedNotifier < ApplicationNotifier
 
   notification_methods do
     def message
-      "#{account&.name} is now subscribed to the #{params[:plan_name]} plan."
+      I18n.t("notifiers.subscription_started.message", account: account&.name, plan: params[:plan_name])
     end
 
     def url

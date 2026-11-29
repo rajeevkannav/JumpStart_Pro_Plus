@@ -12,25 +12,25 @@ module BillingHelper
 
   # "$19 / month", "$190 / year", "Free", or "Paid" (a plan with no listed price).
   def plan_price(plan)
-    return "Free" if plan.free?
-    return "Paid" if plan.amount.zero?
+    return t("billing.plan_price.free") if plan.free?
+    return t("billing.plan_price.paid") if plan.amount.zero?
 
     price = number_to_currency(plan.amount / 100.0, unit: currency_symbol(plan.currency), precision: (plan.amount % 100).zero? ? 0 : 2)
-    plan.interval.present? ? "#{price} / #{plan.interval}" : price
+    plan.interval.present? ? t("billing.plan_price.per_interval", price: price, interval: plan.interval) : price
   end
 
   # One line on when the subscription renews or ends.
   def subscription_status(subscription)
-    return "No subscription. The free plan doesn't renew or expire." unless subscription
+    return t("billing.subscription_status.none") unless subscription
 
     if subscription.on_grace_period?
-      "Cancels on #{billing_date(subscription.ends_at)}."
+      t("billing.subscription_status.cancels", date: billing_date(subscription.ends_at))
     elsif subscription.on_trial?
-      "Trial ends on #{billing_date(subscription.trial_ends_at)}."
+      t("billing.subscription_status.trial_ends", date: billing_date(subscription.trial_ends_at))
     elsif subscription.current_period_end.present?
-      "Renews on #{billing_date(subscription.current_period_end)}."
+      t("billing.subscription_status.renews_on", date: billing_date(subscription.current_period_end))
     else
-      "Renews automatically."
+      t("billing.subscription_status.renews")
     end
   end
 
@@ -51,13 +51,13 @@ module BillingHelper
 
   # Paid, Pending, Failed, Refunded or Partially refunded.
   def charge_status(charge)
-    return "Refunded" if charge.full_refund?
-    return "Partially refunded" if charge.partial_refund?
+    return t("billing.charge_status.refunded") if charge.full_refund?
+    return t("billing.charge_status.partially_refunded") if charge.partial_refund?
 
     case charge.object.is_a?(Hash) ? charge.object["status"] : nil
-    when "failed" then "Failed"
-    when "pending" then "Pending"
-    else "Paid"
+    when "failed" then t("billing.charge_status.failed")
+    when "pending" then t("billing.charge_status.pending")
+    else t("billing.charge_status.paid")
     end
   end
 

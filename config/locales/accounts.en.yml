@@ -1,0 +1,262 @@
+# English strings for accounts: members, invitations, roles, ownership
+# transfer, billing, checkout, the support pack and receipts. See en.yml for
+# the conventions (lazy lookups in views, `flashes.*` in controllers).
+
+en:
+  account_roles:
+    owner: "Owner"
+    admin: "Admin"
+    member: "Member"
+
+  support_pack:
+    name: "Support pack"
+    description: "A one-time payment for priority help from our team. Not a subscription: it never renews."
+
+  accounts:
+    form:
+      name_label: "Account name"
+      cancel: "Cancel"
+    index:
+      title: "Your accounts"
+      eyebrow: "Accounts"
+      heading: "Your accounts"
+      intro: "Every account you belong to. Your personal account is created for you and can't be shared or deleted."
+      new_team_account: "New team account"
+      personal: "Personal"
+      shared: "Shared"
+      current: "Current"
+      switch: "Switch"
+      switch_label: "Switch to %{account}"
+    new:
+      title: "New team account"
+      eyebrow: "Accounts"
+      heading: "New team account"
+      intro: "Create a shared account for a team or organisation. You will be its owner, and we'll switch you to it straight away. You can own up to %{limit} team accounts."
+      submit: "Create team account"
+    edit:
+      title: "Edit account"
+      eyebrow: "Accounts"
+      heading: "Edit account"
+      submit: "Save changes"
+    show:
+      personal_account: "Personal account"
+      shared_account: "Shared account"
+      type: "Type"
+      personal: "Personal"
+      shared: "Shared"
+      your_role: "Your role"
+      members: "Members"
+      status: "Status"
+      current_account: "Current account"
+      not_selected: "Not selected"
+      switch: "Switch to this account"
+      edit: "Edit account"
+      billing: "Billing"
+      invite_members: "Invite members"
+      manage_members: "Manage members"
+      all_accounts: "All accounts"
+      members_heading: "Members"
+      delete_heading: "Delete account"
+      delete_intro: "Removes this account and every membership in it."
+      delete: "Delete this account"
+      delete_confirm: "Delete %{account}? This cannot be undone."
+    stripe_checkout:
+      heading: "Payment details"
+      loading: "Loading secure checkout…"
+      load_error: "Checkout couldn't load. Check your connection and reload the page."
+      noscript: "Checkout needs JavaScript. Turn it on and reload this page."
+    billings:
+      show:
+        title: "Billing"
+        heading: "Billing"
+        intro_html: "The plan for this account. Bills go to %{email}, the owner's email."
+        payment_failed_heading: "Payment failed"
+        payment_failed_body: "Stripe couldn't charge the card for %{account} on %{date}. Stripe retries automatically. If every retry fails, the subscription is cancelled and this account moves to the free plan."
+        current_plan: "Current plan"
+        price: "Price"
+        renewal: "Renewal"
+        portal_heading: "Manage billing"
+        portal_intro: "Update the card, download invoices or cancel the subscription in Stripe's billing portal (test mode). You'll come back here when you're done."
+        open_portal: "Open billing portal"
+        plans_heading: "Plans"
+        plans_subscribed: "This account has a subscription. An account can have only one at a time."
+        plans_intro: "Choose a paid plan to subscribe with Stripe Checkout (test mode: no real card is charged)."
+        current_plan_badge: "Your current plan"
+        choose_plan: "Choose %{plan}"
+        already_subscribed: "Already subscribed"
+        free_plan_note: "Applies when a subscription ends"
+        support_pack_intro: "%{description} Paid with Stripe Checkout (test mode: no real card is charged)."
+        buy_support_pack: "Buy a support pack"
+        invoices_heading: "Invoices"
+        invoices_intro: "Payments for %{account}, newest first."
+        date: "Date"
+        amount: "Amount"
+        status: "Status"
+        invoice: "Invoice"
+        view_invoice_html: "View invoice<span class=\"sr-only\"> from %{date} (opens Stripe in a new tab)</span>"
+        no_invoice: "No invoice"
+        no_invoices: "No invoices yet. They appear here after the first payment."
+        receipts_heading: "Receipts"
+        receipts_intro_html: "A PDF receipt for each successful payment, newest first. Each one is also emailed to %{email}."
+        download_receipt_html: "Download receipt<span class=\"sr-only\"> for %{description} from %{date}</span> (PDF)"
+        no_receipts: "No receipts yet. A receipt appears here after each successful payment."
+        back: "Back to account"
+    checkouts:
+      new:
+        title: "Subscribe to %{plan}"
+        heading: "Subscribe to %{plan}"
+        intro_html: "%{price}, billed to %{email}. Stripe test mode: no real card is charged."
+        back: "Back to billing"
+    support_packs:
+      new:
+        title: "Buy a support pack"
+        heading: "Buy a support pack"
+        intro_html: "A one-time payment, billed to %{email}. It never renews. Stripe test mode: no real card is charged."
+        back: "Back to billing"
+    invitations:
+      index:
+        title: "Invitations"
+        heading: "Invitations"
+        intro: "Pending invitations to this account. Each link works once and expires after 7 days."
+        invite: "Invite a member"
+        pending: "Pending"
+        invited_by_html: "Invited by %{email} &middot; expires %{date}"
+        revoke: "Revoke"
+        revoke_label: "Revoke invitation to %{email}"
+        revoke_confirm: "Revoke the invitation to %{email}?"
+        empty: "No pending invitations."
+        back: "Back to account"
+      new:
+        title: "Invite a member"
+        heading: "Invite a member"
+        intro: "We'll email a link to join this account as a member. The link works once and expires in 7 days."
+        email_label: "Email address"
+        email_placeholder: "name@company.com"
+        submit: "Send invitation"
+        cancel: "Cancel"
+    members:
+      index:
+        title: "Members"
+        heading: "Members"
+        intro_personal: "Your personal account is just for you. Create a team account to work with others."
+        intro_owner: "Everyone with access to this account. Admins can invite and remove members; only you can change roles."
+        intro_admin: "Everyone with access to this account. As an admin you can invite people and remove members."
+        intro_member: "Everyone with access to this account. Only admins and the owner can remove members."
+        invite_members: "Invite members"
+        transfer_ownership: "Transfer ownership"
+        member_list: "Member list"
+        you: "(you)"
+        role: "Role"
+        role_label: "Role for %{email}"
+        change_role: "Change role"
+        change_role_label: "Change role for %{email}"
+        remove: "Remove"
+        remove_label: "Remove %{email}"
+        remove_confirm: "Remove %{email} from %{account}?"
+        leave_heading: "Leave account"
+        leave_intro_html: "You'll lose access to %{account} and switch back to your personal account. You can be invited again later."
+        leave: "Leave this account"
+        leave_confirm: "Leave %{account}?"
+        back: "Back to account"
+    ownership_transfers:
+      new:
+        title: "Transfer ownership"
+        heading: "Transfer ownership"
+        intro: "The new owner can manage members, invitations and the account itself. You'll stay on as a member."
+        new_owner_label: "New owner"
+        choose_member: "Choose a member"
+        submit: "Transfer ownership"
+        confirm: "Transfer %{account}? You'll no longer be its owner."
+        cancel: "Cancel"
+        empty: "There's nobody else in this account yet. Invite a member first, then come back to hand it over."
+        invite_members: "Invite members"
+        back: "Back to members"
+
+  # Raised by Account#remove_member!, #change_role! and
+  # #transfer_ownership_to!, and shown as flash alerts.
+  account_membership_errors:
+    owner_cannot_leave: "The owner can't leave or be removed. Transfer ownership first."
+    invalid_role: "Choose member or admin."
+    owner_role_fixed: "The owner's role can't be changed. Transfer ownership instead."
+    personal_not_transferable: "Personal accounts can't be transferred."
+    already_owner: "You already own this account."
+    cannot_own: "That person can't own accounts."
+    not_a_member: "Only an existing member can become the owner."
+    team_account_limit: "%{email} already owns %{limit} team accounts."
+
+  billing:
+    plan_price:
+      free: "Free"
+      paid: "Paid"
+      per_interval: "%{price} / %{interval}"
+    subscription_status:
+      none: "No subscription. The free plan doesn't renew or expire."
+      cancels: "Cancels on %{date}."
+      trial_ends: "Trial ends on %{date}."
+      renews_on: "Renews on %{date}."
+      renews: "Renews automatically."
+    charge_status:
+      refunded: "Refunded"
+      partially_refunded: "Partially refunded"
+      failed: "Failed"
+      pending: "Pending"
+      paid: "Paid"
+
+  plans:
+    unlisted:
+      name: "Custom plan"
+      description: "A paid plan that's no longer on offer."
+
+  # Text of the PDF receipt (ChargeReceipt).
+  receipts:
+    title: "Receipt"
+    test_mode: "Stripe test mode: no real card was charged."
+    footer: "Thank you for your payment. Keep this receipt for your records."
+    receipt_number: "Receipt number"
+    date_paid: "Date paid"
+    payment_method: "Payment method"
+    description: "Description"
+    amount: "Amount"
+    amount_paid: "Amount paid"
+    refunded: "Refunded"
+    subscription: "%{plan} subscription"
+    payment_to: "Payment to %{business}"
+    card: "Card"
+    card_ending: "%{brand} ending in %{last4}"
+
+  flashes:
+    choose_account: "Choose an account first."
+    accounts:
+      created: "Team account created. You're now working in %{account}."
+      updated: "Account updated."
+      deleted: "Account deleted."
+      billing_portals:
+        rate_limited: "Too many attempts to open the billing portal. Try again later."
+        failed: "The billing portal couldn't open. Please try again."
+      checkouts:
+        rate_limited: "Too many checkout attempts. Try again later."
+        start_failed: "Checkout couldn't start. Please try again."
+        subscribed: "Thanks! %{account} is now on the %{plan} plan."
+        unconfirmed: "We couldn't confirm that checkout. If you paid, your plan will update shortly."
+        already_subscribed: "%{account} already has a subscription. An account can only have one."
+      support_packs:
+        rate_limited: "Too many checkout attempts. Try again later."
+        start_failed: "Checkout couldn't start. Please try again."
+        paid: "Thanks! Your support pack is paid. Download the receipt below; it is also emailed to %{email}."
+        unconfirmed: "We couldn't confirm that payment. If you paid, it will appear here shortly."
+      invitations:
+        rate_limited: "You've sent a lot of invitations. Try again later."
+        sent: "Invitation sent to %{email}."
+        revoked: "Invitation to %{email} revoked."
+        personal: "Personal accounts can't invite members. Create a team account to work with others."
+      members:
+        left: "You left %{account}."
+        removed: "Removed %{email} from %{account}."
+      ownership_transfers:
+        transferred: "%{email} now owns %{account}. You're a member."
+        personal: "Personal accounts can't be transferred."
+      roles:
+        admin: "%{email} is now an admin."
+        member: "%{email} is now a member."
+      switches:
+        switched: "Switched to %{account}."

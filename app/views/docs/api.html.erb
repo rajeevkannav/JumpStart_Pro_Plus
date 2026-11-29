@@ -1,129 +1,123 @@
-<% content_for :title, "API reference" %>
-<% content_for :description, "Reference for the JumpStart Pro Plus JSON API v1: authentication, endpoints and errors." %>
-<%
-  base = request.base_url
-  token = "jsp_YOUR_TOKEN"
-  user_json = { id: 1, name: "Ada Lovelace", email: "ada@example.com", two_factor_enabled: false, created_at: "2026-01-15T09:30:00Z" }
-  personal_account = { id: 1, name: "Ada Lovelace", personal: true, role: "owner", plan: { id: 1, name: "Free" } }
-  team_account = { id: 7, name: "Analytical Engines", personal: false, role: "member", plan: { id: 2, name: "Pro" } }
-%>
+<% content_for :title, t(".title") %>
+<% content_for :description, t(".description") %>
+<% token = DocsHelper::API_TOKEN_PLACEHOLDER %>
 <div class="w-full min-w-0">
   <header class="mb-10">
-    <p class="text-xs uppercase tracking-widest text-muted font-medium mb-1">Developers</p>
-    <h1 class="font-serif text-3xl sm:text-4xl text-ink font-normal leading-tight">API reference</h1>
-    <p class="mt-3 text-muted max-w-3xl">The JSON API (version 1) lets scripts, integrations and the mobile apps act as a signed-in user. Every request and response is JSON, and every endpoint lives under <code class="font-mono">/api/v1</code>.</p>
+    <p class="text-xs uppercase tracking-widest text-muted font-medium mb-1"><%= t(".eyebrow") %></p>
+    <h1 class="font-serif text-3xl sm:text-4xl text-ink font-normal leading-tight"><%= t(".heading") %></h1>
+    <p class="mt-3 text-muted max-w-3xl"><%= t(".intro_html") %></p>
   </header>
 
-  <nav aria-label="On this page" class="mb-10 border-y border-rule py-4">
-    <h2 class="text-xs uppercase tracking-widest text-muted font-medium">On this page</h2>
+  <nav aria-label="<%= t(".on_this_page") %>" class="mb-10 border-y border-rule py-4">
+    <h2 class="text-xs uppercase tracking-widest text-muted font-medium"><%= t(".on_this_page") %></h2>
     <ul role="list" class="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-      <li><a href="#authentication" class="text-action hover:underline">Authentication</a></li>
-      <li><a href="#endpoints" class="text-action hover:underline">Endpoints</a></li>
-      <li><a href="#errors" class="text-action hover:underline">Errors</a></li>
-      <li><a href="#rate-limits" class="text-action hover:underline">Rate limits</a></li>
-      <li><a href="#hotwire-native" class="text-action hover:underline">Hotwire Native configuration</a></li>
+      <li><a href="#authentication" class="text-action hover:underline"><%= t(".authentication.heading") %></a></li>
+      <li><a href="#endpoints" class="text-action hover:underline"><%= t(".endpoints.heading") %></a></li>
+      <li><a href="#errors" class="text-action hover:underline"><%= t(".errors.heading") %></a></li>
+      <li><a href="#rate-limits" class="text-action hover:underline"><%= t(".rate_limits.heading") %></a></li>
+      <li><a href="#hotwire-native" class="text-action hover:underline"><%= t(".hotwire_native.heading") %></a></li>
     </ul>
   </nav>
 
   <section id="authentication" aria-labelledby="authentication-title" class="max-w-3xl">
-    <h2 id="authentication-title" class="font-serif text-2xl text-ink font-normal">Authentication</h2>
-    <p class="mt-3">Requests authenticate with a personal API token. Tokens start with <code class="font-mono">jsp_</code>, are shown only once, and are stored by the app only as a hash. There are two ways to get one:</p>
+    <h2 id="authentication-title" class="font-serif text-2xl text-ink font-normal"><%= t(".authentication.heading") %></h2>
+    <p class="mt-3"><%= t(".authentication.intro_html") %></p>
     <ol class="mt-3 list-decimal pl-6 space-y-2">
-      <li>Create one in <%= link_to "Settings › API tokens", settings_api_tokens_path, class: "text-action hover:underline" %> (you'll be asked to confirm it's you). Choose an expiry of 30, 90 or 365 days, or never.</li>
-      <li>Sign in through the API with <a href="#post-auth" class="text-action hover:underline"><code class="font-mono">POST /api/v1/auth</code></a>, as the mobile apps do. The token is named after the device and appears in your settings, where you can revoke it.</li>
+      <li><%= t(".authentication.settings_html", link: link_to(t(".authentication.settings_link"), settings_api_tokens_path, class: "text-action hover:underline")) %></li>
+      <li><%= t(".authentication.sign_in_html") %></li>
     </ol>
-    <p class="mt-3">Send the token in the <code class="font-mono">Authorization</code> header of every request:</p>
+    <p class="mt-3"><%= t(".authentication.header_html") %></p>
     <pre class="mt-2 bg-mist border-l-4 border-accent p-4 text-sm font-mono text-ink whitespace-pre-wrap break-all max-w-full"><code>Authorization: Bearer <%= token %></code></pre>
-    <p class="mt-3 text-sm text-muted">Examples on this page use the placeholder <code class="font-mono"><%= token %></code>; replace it with your own token and never share or commit a real one.</p>
+    <p class="mt-3 text-sm text-muted"><%= t(".authentication.placeholder_html", token: token) %></p>
 
-    <h3 class="mt-6 font-serif text-xl text-ink font-normal">Two-factor authentication</h3>
-    <p class="mt-2">If two-factor authentication is on for the account, <code class="font-mono">POST /api/v1/auth</code> also needs <code class="font-mono">otp_code</code>: a current code from the authenticator app or an unused recovery code (each recovery code works once). Without it, a correct password answers <code class="font-mono">401</code> with <code class="font-mono">{"error": "otp_required"}</code> so the app can ask for the code and retry. Tokens created in settings already required confirming your identity, so they work without a code.</p>
+    <h3 class="mt-6 font-serif text-xl text-ink font-normal"><%= t(".authentication.two_factor_heading") %></h3>
+    <p class="mt-2"><%= t(".authentication.two_factor_html") %></p>
   </section>
 
   <section id="endpoints" aria-labelledby="endpoints-title" class="mt-14 max-w-3xl">
-    <h2 id="endpoints-title" class="font-serif text-2xl text-ink font-normal">Endpoints</h2>
+    <h2 id="endpoints-title" class="font-serif text-2xl text-ink font-normal"><%= t(".endpoints.heading") %></h2>
 
     <%= render "docs/endpoint", id: "post-auth", verb: "POST", path: "/api/v1/auth", auth: false,
-          summary: "Exchange an email address and password (plus a two-factor code when it's on) for a new API token. Every failure answers the same 401 invalid_credentials, so the response never reveals whether an email address exists.",
+          summary: t(".endpoints.post_auth"),
           fields: [
-            [ "email_address", "string, required", "The account's email address (confirmed)." ],
-            [ "password", "string, required", "The account's password." ],
-            [ "otp_code", "string", "Authenticator code or unused recovery code; required when two-factor is on." ],
-            [ "device_name", "string", "Name shown in settings for this token (up to 100 characters). Defaults to \"API sign-in\"." ]
+            [ "email_address", t(".types.required_string"), t(".fields.email_address") ],
+            [ "password", t(".types.required_string"), t(".fields.password") ],
+            [ "otp_code", t(".types.string"), t(".fields.otp_code") ],
+            [ "device_name", t(".types.string"), t(".fields.device_name") ]
           ],
-          curl: "curl -X POST #{base}/api/v1/auth \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"email_address\": \"ada@example.com\", \"password\": \"YOUR_PASSWORD\", \"device_name\": \"Ada's iPhone\"}'",
-          status: "201 Created",
-          response_body: JSON.pretty_generate(token: token, user: user_json) %>
+          curl: api_example_curl("/api/v1/auth", method: "POST", json: DocsHelper::API_EXAMPLE_SIGN_IN),
+          status: api_status(201),
+          response_body: api_example_json(token: token, user: DocsHelper::API_EXAMPLE_USER) %>
 
     <%= render "docs/endpoint", id: "delete-auth", verb: "DELETE", path: "/api/v1/auth",
-          summary: "Sign out: revokes the token that authenticated this request. It stays listed (as revoked) in settings.",
-          curl: "curl -X DELETE #{base}/api/v1/auth \\\n  -H \"Authorization: Bearer #{token}\"",
-          status: "204 No Content",
+          summary: t(".endpoints.delete_auth"),
+          curl: api_example_curl("/api/v1/auth", method: "DELETE"),
+          status: api_status(204),
           response_body: nil %>
 
     <%= render "docs/endpoint", id: "get-me", verb: "GET", path: "/api/v1/me",
-          summary: "The user the token belongs to.",
-          curl: "curl #{base}/api/v1/me \\\n  -H \"Authorization: Bearer #{token}\"",
-          status: "200 OK",
-          response_body: JSON.pretty_generate(user_json) %>
+          summary: t(".endpoints.get_me"),
+          curl: api_example_curl("/api/v1/me"),
+          status: api_status(200),
+          response_body: api_example_json(DocsHelper::API_EXAMPLE_USER) %>
 
     <%= render "docs/endpoint", id: "get-accounts", verb: "GET", path: "/api/v1/accounts",
-          summary: "Every account the user belongs to, personal account first, with the user's role (owner, admin or member) and the account's plan.",
-          curl: "curl #{base}/api/v1/accounts \\\n  -H \"Authorization: Bearer #{token}\"",
-          status: "200 OK",
-          response_body: JSON.pretty_generate(accounts: [ personal_account, team_account ]) %>
+          summary: t(".endpoints.get_accounts"),
+          curl: api_example_curl("/api/v1/accounts"),
+          status: api_status(200),
+          response_body: api_example_json(accounts: [ DocsHelper::API_EXAMPLE_PERSONAL_ACCOUNT, DocsHelper::API_EXAMPLE_TEAM_ACCOUNT ]) %>
 
     <%= render "docs/endpoint", id: "get-account", verb: "GET", path: "/api/v1/accounts/:id",
-          summary: "One account the user belongs to. Any other account, including ones that don't exist, is a 404.",
-          fields: [ [ "id", "integer, in path", "The account's id, as listed by GET /api/v1/accounts." ] ],
-          curl: "curl #{base}/api/v1/accounts/7 \\\n  -H \"Authorization: Bearer #{token}\"",
-          status: "200 OK",
-          response_body: JSON.pretty_generate(team_account) %>
+          summary: t(".endpoints.get_account"),
+          fields: [ [ "id", t(".types.path_integer"), t(".fields.account_id") ] ],
+          curl: api_example_curl("/api/v1/accounts/7"),
+          status: api_status(200),
+          response_body: api_example_json(DocsHelper::API_EXAMPLE_TEAM_ACCOUNT) %>
   </section>
 
   <section id="errors" aria-labelledby="errors-title" class="mt-14 max-w-3xl">
-    <h2 id="errors-title" class="font-serif text-2xl text-ink font-normal">Errors</h2>
-    <p class="mt-3">Errors are JSON with a machine-readable <code class="font-mono">error</code> code:</p>
-    <pre class="mt-2 bg-mist border-l-4 border-accent p-4 text-sm font-mono text-ink whitespace-pre-wrap break-all max-w-full"><code><%= JSON.pretty_generate(error: "not_found") %></code></pre>
+    <h2 id="errors-title" class="font-serif text-2xl text-ink font-normal"><%= t(".errors.heading") %></h2>
+    <p class="mt-3"><%= t(".errors.intro_html") %></p>
+    <pre class="mt-2 bg-mist border-l-4 border-accent p-4 text-sm font-mono text-ink whitespace-pre-wrap break-all max-w-full"><code><%= api_example_json(error: "not_found") %></code></pre>
     <dl class="mt-4 border-t border-rule">
       <div class="border-b border-rule py-3">
-        <dt class="font-mono text-sm text-ink">401 unauthorized</dt>
-        <dd class="mt-1 text-sm text-muted">The token is missing, malformed, expired or revoked, or its user was deleted. The response carries a <code class="font-mono">WWW-Authenticate: Bearer</code> header.</dd>
+        <dt class="font-mono text-sm text-ink"><code>401 unauthorized</code></dt>
+        <dd class="mt-1 text-sm text-muted"><%= t(".errors.unauthorized_html") %></dd>
       </div>
       <div class="border-b border-rule py-3">
-        <dt class="font-mono text-sm text-ink">401 invalid_credentials / otp_required</dt>
-        <dd class="mt-1 text-sm text-muted">Sign-in only: the credentials were wrong, or a two-factor code is needed.</dd>
+        <dt class="font-mono text-sm text-ink"><code>401 invalid_credentials / otp_required</code></dt>
+        <dd class="mt-1 text-sm text-muted"><%= t(".errors.invalid_credentials") %></dd>
       </div>
       <div class="border-b border-rule py-3">
-        <dt class="font-mono text-sm text-ink">404 not_found</dt>
-        <dd class="mt-1 text-sm text-muted">The record doesn't exist or belongs to someone else (the API never says which), or the path is unknown. Any other path under <code class="font-mono">/api/v1/*path</code>, with any method, answers this once the token is valid.</dd>
+        <dt class="font-mono text-sm text-ink"><code>404 not_found</code></dt>
+        <dd class="mt-1 text-sm text-muted"><%= t(".errors.not_found_html") %></dd>
       </div>
       <div class="border-b border-rule py-3">
-        <dt class="font-mono text-sm text-ink">422 token_limit_reached</dt>
-        <dd class="mt-1 text-sm text-muted">Sign-in only: the user already has the maximum of <%= ApiToken::MAX_ACTIVE_PER_USER %> active tokens. Revoke one in settings first. Also carries a human-readable <code class="font-mono">message</code>.</dd>
+        <dt class="font-mono text-sm text-ink"><code>422 token_limit_reached</code></dt>
+        <dd class="mt-1 text-sm text-muted"><%= t(".errors.token_limit_html", limit: ApiToken::MAX_ACTIVE_PER_USER) %></dd>
       </div>
       <div class="border-b border-rule py-3">
-        <dt class="font-mono text-sm text-ink">429 rate_limited</dt>
-        <dd class="mt-1 text-sm text-muted">Too many requests; wait and retry. See <a href="#rate-limits" class="text-action hover:underline">rate limits</a>.</dd>
+        <dt class="font-mono text-sm text-ink"><code>429 rate_limited</code></dt>
+        <dd class="mt-1 text-sm text-muted"><%= t(".errors.rate_limited_html", link: link_to(t(".errors.rate_limits_link"), "#rate-limits", class: "text-action hover:underline")) %></dd>
       </div>
     </dl>
   </section>
 
   <section id="rate-limits" aria-labelledby="rate-limits-title" class="mt-14 max-w-3xl">
-    <h2 id="rate-limits-title" class="font-serif text-2xl text-ink font-normal">Rate limits</h2>
+    <h2 id="rate-limits-title" class="font-serif text-2xl text-ink font-normal"><%= t(".rate_limits.heading") %></h2>
     <ul role="list" class="mt-3 space-y-2 list-disc pl-6">
-      <li><%= Api::V1::BaseController::RATE_LIMIT %> requests a minute per token, across all endpoints.</li>
-      <li>Sign-in (<code class="font-mono">POST /api/v1/auth</code>): <%= Api::V1::AuthController::ATTEMPTS %> attempts per <%= Api::V1::AuthController::WINDOW.inspect %>, counted both per IP address and per email address.</li>
+      <li><%= t(".rate_limits.per_token", limit: Api::V1::BaseController::RATE_LIMIT) %></li>
+      <li><%= t(".rate_limits.sign_in_html", attempts: Api::V1::AuthController::ATTEMPTS, window: Api::V1::AuthController::WINDOW.inspect) %></li>
     </ul>
-    <p class="mt-3">Over a limit, the API answers <code class="font-mono">429</code> with <code class="font-mono">{"error": "rate_limited"}</code>.</p>
+    <p class="mt-3"><%= t(".rate_limits.over_limit_html") %></p>
   </section>
 
   <section id="hotwire-native" aria-labelledby="hotwire-native-title" class="mt-14 max-w-3xl">
-    <h2 id="hotwire-native-title" class="font-serif text-2xl text-ink font-normal">Hotwire Native configuration</h2>
-    <p class="mt-3">The iOS and Android apps load their path configuration (which screens open as modals, which are pushed) from these public URLs. They need no token and may be cached for five minutes.</p>
+    <h2 id="hotwire-native-title" class="font-serif text-2xl text-ink font-normal"><%= t(".hotwire_native.heading") %></h2>
+    <p class="mt-3"><%= t(".hotwire_native.intro") %></p>
     <ul role="list" class="mt-3 space-y-2">
-      <li class="break-all"><code class="font-mono"><%= base %>/configurations/ios_v1.json</code></li>
-      <li class="break-all"><code class="font-mono"><%= base %>/configurations/android_v1.json</code></li>
+      <li class="break-all"><code class="font-mono"><%= request.base_url %>/configurations/ios_v1.json</code></li>
+      <li class="break-all"><code class="font-mono"><%= request.base_url %>/configurations/android_v1.json</code></li>
     </ul>
   </section>
 </div>

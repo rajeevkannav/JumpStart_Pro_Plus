@@ -1,15 +1,15 @@
 <%# Previous/next links for staff lists. Locals: page, next_page, params_for (lambda page -> url). %>
 <% if page > 1 || next_page %>
-  <nav aria-label="Pagination" class="mt-6 flex flex-wrap items-center justify-between gap-4">
+  <nav aria-label="<%= t(".label") %>" class="mt-6 flex flex-wrap items-center justify-between gap-4">
     <% if page > 1 %>
-      <%= link_to "Previous page", params_for.call(page - 1), rel: "prev",
+      <%= link_to t(".previous"), params_for.call(page - 1), rel: "prev",
             class: "inline-flex items-center min-h-[44px] px-4 py-2 border border-ink text-ink rounded-none no-underline font-medium text-sm hover:bg-mist focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" %>
     <% else %>
       <span></span>
     <% end %>
-    <span class="text-sm text-muted">Page <%= page %></span>
+    <span class="text-sm text-muted"><%= t(".page", page: page) %></span>
     <% if next_page %>
-      <%= link_to "Next page", params_for.call(next_page), rel: "next",
+      <%= link_to t(".next"), params_for.call(next_page), rel: "next",
             class: "inline-flex items-center min-h-[44px] px-4 py-2 border border-ink text-ink rounded-none no-underline font-medium text-sm hover:bg-mist focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" %>
     <% else %>
       <span></span>

@@ -17,7 +17,7 @@ class AccountInvitation < ApplicationRecord
   scope :pending, -> { unaccepted.where(expires_at: Time.current..) }
 
   validates :email_address, presence: true, length: { maximum: 254 }, format: { with: URI::MailTo::EMAIL_REGEXP }
-  validates :email_address, uniqueness: { scope: :account_id, conditions: -> { unaccepted }, message: "has already been invited" }
+  validates :email_address, uniqueness: { scope: :account_id, conditions: -> { unaccepted }, message: :already_invited }
   validate :account_is_a_team_account
   validate :invitee_is_not_already_a_member, on: :create
 
@@ -69,12 +69,12 @@ class AccountInvitation < ApplicationRecord
     end
 
     def account_is_a_team_account
-      errors.add(:base, "Personal accounts can't invite members") if account&.personal?
+      errors.add(:base, :personal_account) if account&.personal?
     end
 
     def invitee_is_not_already_a_member
       return if account.nil? || email_address.blank?
 
-      errors.add(:email_address, "already belongs to a member of this account") if account.users.exists?(email_address: email_address)
+      errors.add(:email_address, :already_member) if account.users.exists?(email_address: email_address)
     end
 end

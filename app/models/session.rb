@@ -56,6 +56,6 @@ class Session < ApplicationRecord
       return if account_id.nil? || !will_save_change_to_account_id?
       return if user&.accounts&.exists?(id: account_id)
 
-      errors.add(:account, "must be an account you belong to")
+      errors.add(:account, :not_a_member)
     end
 end

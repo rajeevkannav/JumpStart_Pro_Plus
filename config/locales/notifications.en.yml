@@ -1,0 +1,66 @@
+# English strings for in-app notifications (Noticed notifiers, the bell and
+# /notifications), What's New and email notification settings. Notifier
+# messages are read from here each time they are shown.
+
+en:
+  notifiers:
+    database_size:
+      context: "Staff"
+      message: "The database is %{size_mb} MB, at or above the %{threshold_mb} MB warning threshold. Purge or archive data before it reaches the plan limit."
+    invitation_accepted:
+      message: "%{email} accepted your invitation to join %{account}."
+    payment_failed:
+      message: "A subscription payment for %{account} failed. Update the payment method to keep the plan."
+    role_changed:
+      admin: "Your role in %{account} is now admin."
+      member: "Your role in %{account} is now member."
+    subscription_started:
+      message: "%{account} is now subscribed to the %{plan} plan."
+
+  # Email switches on /settings/notifications (NotificationPreferences).
+  notification_preferences:
+    payment_failed:
+      label: "Failed payments"
+      description: "A subscription payment for an account you own failed."
+    role_changed:
+      label: "Role changes"
+      description: "An owner changed your role in an account."
+    invitation_accepted:
+      label: "Accepted invitations"
+      description: "Someone accepted an invitation you sent."
+    subscription_started:
+      label: "New subscriptions"
+      description: "An account you own started a subscription."
+
+  notifications:
+    time_ago: "%{time} ago"
+    unread: "Unread"
+    live:
+      new: "New notification: %{message}"
+    badge:
+      unread: "unread"
+    bell_actions:
+      view_all: "View all notifications"
+      mark_all_read: "Mark all as read"
+    index:
+      title: "Notifications"
+      eyebrow: "Inbox"
+      heading: "Notifications"
+      intro: "Invitations, role changes and billing updates for your accounts."
+      email_settings: "Email settings"
+      mark_all_read: "Mark all as read"
+      mark_read_html: "Mark as read<span class=\"sr-only\">: %{message}</span>"
+      empty: "You have no notifications."
+
+  whats_new:
+    show:
+      title: "What's new"
+      eyebrow: "Product updates"
+      heading: "What's new"
+      intro: "New features, improvements and fixes in %{app_name}."
+      empty: "No announcements yet."
+
+  flashes:
+    notifications:
+      marked_read: "Notification marked as read."
+      all_marked_read: "All notifications marked as read."

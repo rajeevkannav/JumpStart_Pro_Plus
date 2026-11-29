@@ -36,6 +36,6 @@ class AccountUser < ApplicationRecord
       return unless account&.personal?
       return if user_id == account.owner_id
 
-      errors.add(:base, "Personal accounts can't have other members")
+      errors.add(:base, :personal_account)
     end
 end

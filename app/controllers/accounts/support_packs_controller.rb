@@ -17,7 +17,7 @@ module Accounts
     before_action :set_account
     require_sudo
     rate_limit to: 10, within: 10.minutes, only: :new, with: -> {
-      redirect_to account_billing_path(params[:account_id]), alert: "Too many checkout attempts. Try again later."
+      redirect_to account_billing_path(params[:account_id]), alert: t("flashes.accounts.support_packs.rate_limited")
     }
 
     def new
@@ -29,7 +29,7 @@ module Accounts
       response.headers["Cache-Control"] = "no-store"
     rescue StripeCheckout::Error => e
       Rails.logger.warn("[Billing] Support pack checkout could not start for account #{@account.id}: #{e.class}")
-      redirect_to account_billing_path(@account), alert: "Checkout couldn't start. Please try again."
+      redirect_to account_billing_path(@account), alert: t("flashes.accounts.support_packs.start_failed")
     end
 
     def show
@@ -37,13 +37,13 @@ module Accounts
       charge = Billing.checkout.complete_payment(account: @account, session_id: session_id, product: SupportPack::PRODUCT) if session_id.match?(/\A[A-Za-z0-9_]{1,255}\z/)
 
       if charge
-        redirect_to account_billing_path(@account), notice: "Thanks! Your support pack is paid. Download the receipt below; it is also emailed to #{@account.email}."
+        redirect_to account_billing_path(@account), notice: t("flashes.accounts.support_packs.paid", email: @account.email)
       else
-        redirect_to account_billing_path(@account), alert: "We couldn't confirm that payment. If you paid, it will appear here shortly."
+        redirect_to account_billing_path(@account), alert: t("flashes.accounts.support_packs.unconfirmed")
       end
     rescue StripeCheckout::Error => e
       Rails.logger.warn("[Billing] Support pack payment could not be confirmed for account #{@account.id}: #{e.class}")
-      redirect_to account_billing_path(@account), alert: "We couldn't confirm that payment. If you paid, it will appear here shortly."
+      redirect_to account_billing_path(@account), alert: t("flashes.accounts.support_packs.unconfirmed")
     end
 
     private

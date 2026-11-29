@@ -52,7 +52,7 @@ class Account < ApplicationRecord
   # personal account.
   def remove_member!(membership)
     raise ArgumentError, "membership belongs to another account" unless membership.account_id == id
-    raise MembershipError, "The owner can't leave or be removed. Transfer ownership first." if membership.user_id == owner_id
+    raise MembershipError, I18n.t("account_membership_errors.owner_cannot_leave") if membership.user_id == owner_id
 
     transaction do
       membership.destroy!
@@ -66,8 +66,8 @@ class Account < ApplicationRecord
   # when their role actually changes.
   def change_role!(membership, role)
     raise ArgumentError, "membership belongs to another account" unless membership.account_id == id
-    raise MembershipError, "Choose member or admin." unless AccountUser::ASSIGNABLE_ROLES.include?(role.to_s)
-    raise MembershipError, "The owner's role can't be changed. Transfer ownership instead." if membership.user_id == owner_id
+    raise MembershipError, I18n.t("account_membership_errors.invalid_role") unless AccountUser::ASSIGNABLE_ROLES.include?(role.to_s)
+    raise MembershipError, I18n.t("account_membership_errors.owner_role_fixed") if membership.user_id == owner_id
     return if membership.role == role.to_s
 
     transaction do
@@ -79,17 +79,17 @@ class Account < ApplicationRecord
   # Makes another existing member the owner. owner_id and both roles change
   # in one transaction; the previous owner stays on as a member.
   def transfer_ownership_to!(new_owner)
-    raise MembershipError, "Personal accounts can't be transferred." if personal?
+    raise MembershipError, I18n.t("account_membership_errors.personal_not_transferable") if personal?
 
     transaction do
       lock!
-      raise MembershipError, "You already own this account." if new_owner.id == owner_id
-      raise MembershipError, "That person can't own accounts." if new_owner.deleted?
+      raise MembershipError, I18n.t("account_membership_errors.already_owner") if new_owner.id == owner_id
+      raise MembershipError, I18n.t("account_membership_errors.cannot_own") if new_owner.deleted?
 
       new_membership = account_users.lock.find_by(user_id: new_owner.id)
-      raise MembershipError, "Only an existing member can become the owner." unless new_membership
+      raise MembershipError, I18n.t("account_membership_errors.not_a_member") unless new_membership
       if new_owner.owned_accounts.where(personal: false).count >= TEAM_ACCOUNT_LIMIT
-        raise MembershipError, "#{new_owner.email_address} already owns #{TEAM_ACCOUNT_LIMIT} team accounts."
+        raise MembershipError, I18n.t("account_membership_errors.team_account_limit", email: new_owner.email_address, limit: TEAM_ACCOUNT_LIMIT)
       end
 
       account_users.where(user_id: owner_id).update_all(role: "member", updated_at: Time.current)
@@ -105,13 +105,13 @@ class Account < ApplicationRecord
       return unless owner
       return if owner.owned_accounts.where(personal: false).count < TEAM_ACCOUNT_LIMIT
 
-      errors.add(:base, "You can own at most #{TEAM_ACCOUNT_LIMIT} team accounts. Delete one before creating another.")
+      errors.add(:base, :team_account_limit, limit: TEAM_ACCOUNT_LIMIT)
     end
 
     def prevent_personal_account_deletion
       return unless personal?
 
-      errors.add(:base, "Personal accounts can't be deleted")
+      errors.add(:base, :personal_not_deletable)
       throw :abort
     end
 end

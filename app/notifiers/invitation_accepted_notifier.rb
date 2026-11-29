@@ -14,7 +14,7 @@ class InvitationAcceptedNotifier < ApplicationNotifier
 
   notification_methods do
     def message
-      "#{params[:member_email]} accepted your invitation to join #{account&.name}."
+      I18n.t("notifiers.invitation_accepted.message", email: params[:member_email], account: account&.name)
     end
   end
 end

@@ -12,7 +12,7 @@ class NotificationsController < ApplicationController
   PAGE_LIMIT = 50
 
   rate_limit to: 60, within: 1.minute, only: %i[ update mark_all_read ], with: -> {
-    redirect_to notifications_path, alert: "Try again later."
+    redirect_to notifications_path, alert: t("flashes.rate_limited")
   }
 
   def index
@@ -24,12 +24,12 @@ class NotificationsController < ApplicationController
     notification = Current.user.visible_notifications.find(params[:id])
     notification.mark_as_read! unless notification.read?
 
-    redirect_back_or_to notifications_path, notice: "Notification marked as read."
+    redirect_back_or_to notifications_path, notice: t("flashes.notifications.marked_read")
   end
 
   def mark_all_read
     Current.user.visible_notifications.unread.mark_as_read
 
-    redirect_back_or_to notifications_path, notice: "All notifications marked as read."
+    redirect_back_or_to notifications_path, notice: t("flashes.notifications.all_marked_read")
   end
 end

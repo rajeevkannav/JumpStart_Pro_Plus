@@ -24,11 +24,11 @@ class DatabaseSizeNotifier < ApplicationNotifier
 
   notification_methods do
     def context_name
-      "Staff"
+      I18n.t("notifiers.database_size.context")
     end
 
     def message
-      "The database is #{params[:size_mb]} MB, at or above the #{params[:threshold_mb]} MB warning threshold. Purge or archive data before it reaches the plan limit."
+      I18n.t("notifiers.database_size.message", size_mb: params[:size_mb], threshold_mb: params[:threshold_mb])
     end
 
     def url

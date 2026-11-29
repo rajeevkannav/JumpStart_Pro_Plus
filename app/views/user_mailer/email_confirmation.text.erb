@@ -1,8 +1,8 @@
-Confirm your email
+<%= t(".heading") %>
 ==================
 
-Welcome, <%= @user.email_address %>!
+<%= t(".welcome", email: @user.email_address) %>
 
-Click the link below to confirm your account:
+<%= t(".intro") %>
 
 <%= email_confirmation_url(token: @token) %>

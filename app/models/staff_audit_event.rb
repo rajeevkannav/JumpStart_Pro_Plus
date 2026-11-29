@@ -54,6 +54,6 @@ class StaffAuditEvent < ApplicationRecord
 
   private
     def staff_user_is_staff
-      errors.add(:staff_user, "must be staff") unless staff_user&.staff?
+      errors.add(:staff_user, :not_staff) unless staff_user&.staff?
     end
 end

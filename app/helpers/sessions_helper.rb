@@ -19,13 +19,13 @@ module SessionsHelper
   # "Mozilla/5.0 (Macintosh; ...) Chrome/120 Safari/537" => "Chrome on macOS".
   # Falls back to the raw string, truncated, when nothing is recognised.
   def short_user_agent(user_agent)
-    return "Unknown device" if user_agent.blank?
+    return t("sessions_helper.unknown_device") if user_agent.blank?
 
     browser = BROWSERS.find { |pattern, _| user_agent.match?(pattern) }&.last
     platform = PLATFORMS.find { |pattern, _| user_agent.match?(pattern) }&.last
 
     if browser && platform
-      "#{browser} on #{platform}"
+      t("sessions_helper.browser_on_platform", browser: browser, platform: platform)
     else
       browser || platform || user_agent.truncate(60)
     end

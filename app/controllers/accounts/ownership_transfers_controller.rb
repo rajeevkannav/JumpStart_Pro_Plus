@@ -14,7 +14,7 @@ module Accounts
     before_action :require_team_account
     require_sudo
     rate_limit to: 10, within: 15.minutes, only: :create, with: -> {
-      redirect_to new_account_ownership_transfer_path, alert: "Try again later."
+      redirect_to new_account_ownership_transfer_path, alert: t("flashes.rate_limited")
     }
 
     def new
@@ -26,7 +26,7 @@ module Accounts
       account = Current.account
       account.transfer_ownership_to!(membership.user)
 
-      redirect_to account_members_path, notice: "#{membership.user.email_address} now owns #{account.name}. You're a member."
+      redirect_to account_members_path, notice: t("flashes.accounts.ownership_transfers.transferred", email: membership.user.email_address, account: account.name)
     rescue Account::MembershipError => e
       @candidates = candidates
       flash.now[:alert] = e.message
@@ -37,7 +37,7 @@ module Accounts
       def require_team_account
         return unless Current.account.personal?
 
-        redirect_to current_account_path, alert: "Personal accounts can't be transferred."
+        redirect_to current_account_path, alert: t("flashes.accounts.ownership_transfers.personal")
       end
 
       def candidates

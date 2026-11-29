@@ -29,6 +29,6 @@ module SetCurrentAccount
     def enforce_account
       return if Current.account
 
-      redirect_to accounts_path, alert: "Choose an account first."
+      redirect_to accounts_path, alert: t("flashes.choose_account")
     end
 end

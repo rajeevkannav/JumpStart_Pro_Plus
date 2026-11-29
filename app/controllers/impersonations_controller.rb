@@ -9,9 +9,9 @@ class ImpersonationsController < ApplicationController
     target = Current.session.user
 
     if end_impersonation(Current.session, action: "impersonation.stop")
-      redirect_to staff_user_path(target), notice: "You stopped impersonating #{target.email_address}.", status: :see_other
+      redirect_to staff_user_path(target), notice: t("flashes.sessions.impersonation_stopped", email: target.email_address), status: :see_other
     else
-      redirect_to new_session_path, notice: "Impersonation stopped. Please sign in again.", status: :see_other
+      redirect_to new_session_path, notice: t("flashes.impersonation.stopped_sign_in"), status: :see_other
     end
   end
 end

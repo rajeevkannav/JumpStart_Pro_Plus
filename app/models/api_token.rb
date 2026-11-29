@@ -89,6 +89,6 @@ class ApiToken < ApplicationRecord
     def within_active_limit
       return unless user && user.api_tokens.active.count >= MAX_ACTIVE_PER_USER
 
-      errors.add(:base, "You can have at most #{MAX_ACTIVE_PER_USER} active tokens. Revoke one first.")
+      errors.add(:base, :active_limit, limit: MAX_ACTIVE_PER_USER)
     end
 end

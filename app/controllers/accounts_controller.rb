@@ -8,7 +8,7 @@ class AccountsController < ApplicationController
   before_action :set_owned_account, only: %i[ edit update destroy ]
   require_sudo only: :destroy
   rate_limit to: 10, within: 1.hour, only: :create, with: -> {
-    redirect_to accounts_path, alert: "Try again later."
+    redirect_to accounts_path, alert: t("flashes.rate_limited")
   }
 
   def index
@@ -35,7 +35,7 @@ class AccountsController < ApplicationController
 
     if saved
       Current.account = @account
-      redirect_to @account, notice: "Team account created. You're now working in #{@account.name}."
+      redirect_to @account, notice: t("flashes.accounts.created", account: @account.name)
     else
       render :new, status: :unprocessable_entity
     end
@@ -46,7 +46,7 @@ class AccountsController < ApplicationController
 
   def update
     if @account.update(account_params)
-      redirect_to @account, notice: "Account updated."
+      redirect_to @account, notice: t("flashes.accounts.updated")
     else
       render :edit, status: :unprocessable_entity
     end
@@ -54,7 +54,7 @@ class AccountsController < ApplicationController
 
   def destroy
     if @account.destroy
-      redirect_to accounts_path, notice: "Account deleted."
+      redirect_to accounts_path, notice: t("flashes.accounts.deleted")
     else
       redirect_to @account, alert: @account.errors.full_messages.to_sentence
     end

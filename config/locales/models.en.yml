@@ -1,0 +1,60 @@
+# English validation messages added by the app's models (errors.add with a
+# symbol), helper text and OAuth sign-in flashes. Rails' own messages
+# ("can't be blank", ...) come from the rails-i18n defaults.
+
+en:
+  activerecord:
+    errors:
+      models:
+        account:
+          attributes:
+            base:
+              team_account_limit: "You can own at most %{limit} team accounts. Delete one before creating another."
+              personal_not_deletable: "Personal accounts can't be deleted"
+        account_invitation:
+          attributes:
+            base:
+              personal_account: "Personal accounts can't invite members"
+            email_address:
+              already_invited: "has already been invited"
+              already_member: "already belongs to a member of this account"
+        account_user:
+          attributes:
+            base:
+              personal_account: "Personal accounts can't have other members"
+        api_token:
+          attributes:
+            base:
+              active_limit: "You can have at most %{limit} active tokens. Revoke one first."
+        connected_account:
+          attributes:
+            provider:
+              already_connected: "is already connected"
+        staff_audit_event:
+          attributes:
+            staff_user:
+              not_staff: "must be staff"
+        session:
+          attributes:
+            account:
+              not_a_member: "must be an account you belong to"
+
+  # SessionsHelper#short_user_agent.
+  sessions_helper:
+    unknown_device: "Unknown device"
+    browser_on_platform: "%{browser} on %{platform}"
+
+  flashes:
+    oauth:
+      cancelled: "Sign-in with that provider was cancelled or failed. Please try again."
+      failed: "Sign-in with that provider failed. Please try again."
+      deleted_user: "Try another way to sign in."
+      no_verified_email: "%{provider} didn't share a verified email address with us. Sign up with your email instead."
+      email_taken: "An account with that email already exists. Sign in with your password, then connect %{provider} from Settings."
+      signed_up: "Welcome! You signed up with %{provider}."
+      sign_up_failed: "We couldn't create an account with %{provider}. Please try again."
+      confirmed: "Confirmed with %{provider}."
+      connected_elsewhere: "That %{provider} account is connected to another user."
+      confirm_first: "Confirm it's you, then connect %{provider} again."
+      connected: "%{provider} is connected. You can now sign in with it."
+      already_connected: "You already have a %{provider} account connected. Disconnect it first."

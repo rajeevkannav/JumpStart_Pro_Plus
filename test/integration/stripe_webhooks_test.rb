@@ -303,7 +303,7 @@ class StripeWebhooksTest < ActionDispatch::IntegrationTest
     get account_billing_path(@acme)
     assert_response :success
     assert_select "section[role=alert] h2", "Payment failed"
-    assert_match "couldn't charge the card for #{@acme.name}", response.body
+    assert_includes response.parsed_body.text, "couldn't charge the card for #{@acme.name}"
   end
 
   test "invoice.payment_succeeded clears the banner" do

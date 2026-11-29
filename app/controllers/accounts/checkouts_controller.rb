@@ -17,7 +17,7 @@ module Accounts
     require_sudo
     before_action :refuse_second_subscription, only: :new
     rate_limit to: 10, within: 10.minutes, only: :new, with: -> {
-      redirect_to account_billing_path(params[:account_id]), alert: "Too many checkout attempts. Try again later."
+      redirect_to account_billing_path(params[:account_id]), alert: t("flashes.accounts.checkouts.rate_limited")
     }
 
     def new
@@ -27,7 +27,7 @@ module Accounts
       response.headers["Cache-Control"] = "no-store"
     rescue StripeCheckout::Error => e
       Rails.logger.warn("[Billing] Checkout could not start for account #{@account.id}: #{e.class}")
-      redirect_to account_billing_path(@account), alert: "Checkout couldn't start. Please try again."
+      redirect_to account_billing_path(@account), alert: t("flashes.accounts.checkouts.start_failed")
     end
 
     def show
@@ -35,13 +35,13 @@ module Accounts
       subscription = Billing.checkout.complete(account: @account, session_id: session_id) if session_id.match?(/\A[A-Za-z0-9_]{1,255}\z/)
 
       if subscription && @account.active_subscription
-        redirect_to account_billing_path(@account), notice: "Thanks! #{@account.name} is now on the #{Plan.for(@account).name} plan."
+        redirect_to account_billing_path(@account), notice: t("flashes.accounts.checkouts.subscribed", account: @account.name, plan: Plan.for(@account).name)
       else
-        redirect_to account_billing_path(@account), alert: "We couldn't confirm that checkout. If you paid, your plan will update shortly."
+        redirect_to account_billing_path(@account), alert: t("flashes.accounts.checkouts.unconfirmed")
       end
     rescue StripeCheckout::Error => e
       Rails.logger.warn("[Billing] Checkout could not be confirmed for account #{@account.id}: #{e.class}")
-      redirect_to account_billing_path(@account), alert: "We couldn't confirm that checkout. If you paid, your plan will update shortly."
+      redirect_to account_billing_path(@account), alert: t("flashes.accounts.checkouts.unconfirmed")
     end
 
     private
@@ -53,7 +53,7 @@ module Accounts
         return unless @account.active_subscription
 
         redirect_to account_billing_path(@account),
-          notice: "#{@account.name} already has a subscription. An account can only have one."
+          notice: t("flashes.accounts.checkouts.already_subscribed", account: @account.name)
       end
   end
 end

@@ -18,7 +18,7 @@ module Staff
     def create
       @announcement = Announcement.new(announcement_params)
       if save_with_audit("announcement.create")
-        redirect_to staff_announcements_path, notice: "Announcement saved."
+        redirect_to staff_announcements_path, notice: t("flashes.staff.announcements.created")
       else
         render :new, status: :unprocessable_entity
       end
@@ -30,7 +30,7 @@ module Staff
     def update
       @announcement.assign_attributes(announcement_params)
       if save_with_audit("announcement.update", changed: @announcement.changed)
-        redirect_to staff_announcements_path, notice: "Announcement updated."
+        redirect_to staff_announcements_path, notice: t("flashes.staff.announcements.updated")
       else
         render :edit, status: :unprocessable_entity
       end
@@ -41,7 +41,7 @@ module Staff
         @announcement.destroy!
         record_staff_audit!("announcement.destroy", target: @announcement, metadata: { title: @announcement.title })
       end
-      redirect_to staff_announcements_path, notice: "Announcement deleted.", status: :see_other
+      redirect_to staff_announcements_path, notice: t("flashes.staff.announcements.deleted"), status: :see_other
     end
 
     private

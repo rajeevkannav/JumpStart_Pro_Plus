@@ -1,14 +1,14 @@
-Thanks for your payment
+<%= t(".heading") %>
 =======================
 
-We received <%= @receipt.amount %> for <%= @account.name %> on <%= @receipt.date %>.
+<%= t(".received", amount: @receipt.amount, account: @account.name, date: @receipt.date) %>
 
-- For: <%= @receipt.description %>
-- Paid with: <%= @receipt.payment_method %>
-- Receipt number: <%= @receipt.number %>
+- <%= t(".for", description: @receipt.description) %>
+- <%= t(".paid_with", method: @receipt.payment_method) %>
+- <%= t(".number", number: @receipt.number) %>
 
-Your PDF receipt is attached. The account owner can also download it from the billing page:
+<%= t(".attached") %>
 
 <%= account_billing_url(@account) %>
 
-Stripe test mode: no real card was charged.
+<%= t("receipts.test_mode") %>

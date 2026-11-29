@@ -2,7 +2,7 @@
     prepended live by NotificationBroadcast. %>
 <li id="<%= dom_id(notification, :bell) %>" class="border-b border-rule px-4 py-3 <%= "border-l-4 border-l-action" if notification.unread? %>">
   <p class="text-xs text-muted break-all">
-    <%= notification.context_name %> · <%= time_ago_in_words(notification.created_at) %> ago<% if notification.unread? %> · <span class="text-action font-medium">Unread</span><% end %>
+    <%= notification.context_name %> · <%= t("notifications.time_ago", time: time_ago_in_words(notification.created_at)) %><% if notification.unread? %> · <span class="text-action font-medium"><%= t("notifications.unread") %></span><% end %>
   </p>
   <%= link_to notification.message, notification_href(notification), class: "block mt-1 text-sm text-action break-words hover:underline focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" %>
 </li>

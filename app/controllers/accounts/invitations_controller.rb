@@ -14,7 +14,7 @@ module Accounts
     require_account_role :admin
     before_action :require_team_account
     rate_limit to: 20, within: 1.hour, only: :create, by: -> { Current.user.id }, with: -> {
-      redirect_to account_invitations_path, alert: "You've sent a lot of invitations. Try again later."
+      redirect_to account_invitations_path, alert: t("flashes.accounts.invitations.rate_limited")
     }
 
     def index
@@ -30,7 +30,7 @@ module Accounts
 
       if @invitation.save
         deliver_invitation(@invitation)
-        redirect_to account_invitations_path, notice: "Invitation sent to #{@invitation.email_address}."
+        redirect_to account_invitations_path, notice: t("flashes.accounts.invitations.sent", email: @invitation.email_address)
       else
         render :new, status: :unprocessable_entity
       end
@@ -39,14 +39,14 @@ module Accounts
     def destroy
       invitation = Current.account.invitations.unaccepted.find(params[:id])
       invitation.destroy!
-      redirect_to account_invitations_path, notice: "Invitation to #{invitation.email_address} revoked."
+      redirect_to account_invitations_path, notice: t("flashes.accounts.invitations.revoked", email: invitation.email_address)
     end
 
     private
       def require_team_account
         return unless Current.account.personal?
 
-        redirect_to current_account_path, alert: "Personal accounts can't invite members. Create a team account to work with others."
+        redirect_to current_account_path, alert: t("flashes.accounts.invitations.personal")
       end
 
       def invitation_params

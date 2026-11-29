@@ -1,62 +1,62 @@
-<% content_for :title, "Staff dashboard" %>
+<% content_for :title, t(".title") %>
 <div class="w-full min-w-0">
   <div class="mb-8">
-    <p class="text-xs uppercase tracking-widest text-muted font-medium mb-1">Staff</p>
-    <h1 class="font-serif text-3xl text-ink font-normal">Dashboard</h1>
-    <p class="mt-3 text-muted">App-wide totals across every account. Visible to staff only.</p>
-    <nav aria-label="Staff tools" class="mt-3">
+    <p class="text-xs uppercase tracking-widest text-muted font-medium mb-1"><%= t("staff.eyebrow") %></p>
+    <h1 class="font-serif text-3xl text-ink font-normal"><%= t(".heading") %></h1>
+    <p class="mt-3 text-muted"><%= t(".intro") %></p>
+    <nav aria-label="<%= t(".tools") %>" class="mt-3">
       <ul role="list" class="flex flex-wrap gap-x-6 gap-y-2">
-        <li><%= link_to "Manage announcements", staff_announcements_path, class: "inline-flex items-center min-h-[24px] text-action hover:underline font-medium" %></li>
-        <li><%= link_to "Users", staff_users_path, class: "inline-flex items-center min-h-[24px] text-action hover:underline font-medium" %></li>
-        <li><%= link_to "Audit log", staff_audit_events_path, class: "inline-flex items-center min-h-[24px] text-action hover:underline font-medium" %></li>
-        <li><%= link_to "Configuration", staff_configuration_path, class: "inline-flex items-center min-h-[24px] text-action hover:underline font-medium" %></li>
-        <li><%= link_to "Jobs", staff_jobs_path, class: "inline-flex items-center min-h-[24px] text-action hover:underline font-medium", data: { turbo: false } %></li>
+        <li><%= link_to t(".announcements"), staff_announcements_path, class: "inline-flex items-center min-h-[24px] text-action hover:underline font-medium" %></li>
+        <li><%= link_to t(".users"), staff_users_path, class: "inline-flex items-center min-h-[24px] text-action hover:underline font-medium" %></li>
+        <li><%= link_to t(".audit_log"), staff_audit_events_path, class: "inline-flex items-center min-h-[24px] text-action hover:underline font-medium" %></li>
+        <li><%= link_to t(".configuration"), staff_configuration_path, class: "inline-flex items-center min-h-[24px] text-action hover:underline font-medium" %></li>
+        <li><%= link_to t(".jobs"), staff_jobs_path, class: "inline-flex items-center min-h-[24px] text-action hover:underline font-medium", data: { turbo: false } %></li>
       </ul>
     </nav>
   </div>
 
   <section aria-labelledby="totals-heading">
-    <h2 id="totals-heading" class="sr-only">Totals</h2>
+    <h2 id="totals-heading" class="sr-only"><%= t(".totals") %></h2>
     <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 border-t border-b border-rule py-4">
       <div class="min-w-0" id="staff-total-users">
-        <dt class="text-xs uppercase tracking-widest text-muted font-medium">Users</dt>
+        <dt class="text-xs uppercase tracking-widest text-muted font-medium"><%= t(".total_users") %></dt>
         <dd class="mt-1 font-serif text-3xl text-ink"><%= number_with_delimiter(@user_count) %></dd>
       </div>
       <div class="min-w-0" id="staff-total-personal-accounts">
-        <dt class="text-xs uppercase tracking-widest text-muted font-medium">Personal accounts</dt>
+        <dt class="text-xs uppercase tracking-widest text-muted font-medium"><%= t(".total_personal_accounts") %></dt>
         <dd class="mt-1 font-serif text-3xl text-ink"><%= number_with_delimiter(@personal_account_count) %></dd>
       </div>
       <div class="min-w-0" id="staff-total-team-accounts">
-        <dt class="text-xs uppercase tracking-widest text-muted font-medium">Team accounts</dt>
+        <dt class="text-xs uppercase tracking-widest text-muted font-medium"><%= t(".total_team_accounts") %></dt>
         <dd class="mt-1 font-serif text-3xl text-ink"><%= number_with_delimiter(@team_account_count) %></dd>
       </div>
       <div class="min-w-0" id="staff-total-pending-invitations">
-        <dt class="text-xs uppercase tracking-widest text-muted font-medium">Pending invitations</dt>
+        <dt class="text-xs uppercase tracking-widest text-muted font-medium"><%= t(".total_pending_invitations") %></dt>
         <dd class="mt-1 font-serif text-3xl text-ink"><%= number_with_delimiter(@pending_invitation_count) %></dd>
       </div>
     </dl>
   </section>
 
   <section class="mt-12" aria-labelledby="database-heading" id="staff-database">
-    <h2 id="database-heading" class="font-serif text-2xl text-ink font-normal">Database</h2>
+    <h2 id="database-heading" class="font-serif text-2xl text-ink font-normal"><%= t(".database_heading") %></h2>
     <% over_threshold = @database_size_bytes >= @database_warn_bytes %>
     <dl class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-b border-rule py-4">
       <div class="min-w-0" id="staff-database-size">
-        <dt class="text-xs uppercase tracking-widest text-muted font-medium">Size</dt>
+        <dt class="text-xs uppercase tracking-widest text-muted font-medium"><%= t(".database_size") %></dt>
         <dd class="mt-1 font-serif text-3xl text-ink"><%= number_to_human_size(@database_size_bytes) %></dd>
       </div>
       <div class="min-w-0" id="staff-database-threshold">
-        <dt class="text-xs uppercase tracking-widest text-muted font-medium">Warning threshold</dt>
+        <dt class="text-xs uppercase tracking-widest text-muted font-medium"><%= t(".database_threshold") %></dt>
         <dd class="mt-1 font-serif text-3xl text-ink"><%= number_to_human_size(@database_warn_bytes) %></dd>
       </div>
     </dl>
     <% if over_threshold %>
       <div class="mt-4 bg-warning-bg border-l-4 border-warning-text px-4 py-3" id="staff-database-warning" role="status">
-        <p class="text-ink">The database is at or above the warning threshold. Purge or archive data before it reaches the plan limit.</p>
+        <p class="text-ink"><%= t(".database_warning") %></p>
       </div>
     <% end %>
 
-    <h3 class="mt-8 text-xs uppercase tracking-widest text-muted font-medium" id="largest-tables-heading">Largest tables</h3>
+    <h3 class="mt-8 text-xs uppercase tracking-widest text-muted font-medium" id="largest-tables-heading"><%= t(".largest_tables") %></h3>
     <% if @largest_tables.any? %>
       <ol class="mt-2 border-t border-rule" aria-labelledby="largest-tables-heading">
         <% @largest_tables.each do |table| %>
@@ -67,12 +67,12 @@
         <% end %>
       </ol>
     <% else %>
-      <p class="mt-2 text-muted">No tables found.</p>
+      <p class="mt-2 text-muted"><%= t(".no_tables") %></p>
     <% end %>
   </section>
 
   <section class="mt-12" aria-labelledby="recent-users-heading">
-    <h2 id="recent-users-heading" class="font-serif text-2xl text-ink font-normal">Newest users</h2>
+    <h2 id="recent-users-heading" class="font-serif text-2xl text-ink font-normal"><%= t(".recent_users") %></h2>
     <% if @recent_users.any? %>
       <ul role="list" class="mt-4 border-t border-rule">
         <% @recent_users.each do |user| %>
@@ -83,7 +83,7 @@
         <% end %>
       </ul>
     <% else %>
-      <p class="mt-4 text-muted">No users yet.</p>
+      <p class="mt-4 text-muted"><%= t(".no_users") %></p>
     <% end %>
   </section>
 </div>

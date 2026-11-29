@@ -1,0 +1,16 @@
+<%# Stripe Embedded Checkout, mounted by the stripe-checkout controller. Locals: checkout, publishable_key. %>
+<section aria-labelledby="checkout-heading" class="border-t-4 border-t-accent border-b border-rule">
+  <h2 id="checkout-heading" class="sr-only"><%= t(".heading") %></h2>
+  <div data-controller="stripe-checkout"
+       data-stripe-checkout-script-url-value="<%= Billing::STRIPE_JS_URL %>"
+       data-stripe-checkout-publishable-key-value="<%= publishable_key %>"
+       data-stripe-checkout-client-secret-value="<%= checkout.client_secret %>"
+       data-stripe-checkout-load-error-value="<%= t(".load_error") %>"
+       class="min-w-0 py-6">
+    <p data-stripe-checkout-target="status" role="status" aria-live="polite" class="text-muted"><%= t(".loading") %></p>
+    <div data-stripe-checkout-target="mount" class="min-w-0"></div>
+    <noscript>
+      <p class="bg-mist text-ink border-l-4 border-danger p-4 text-sm font-medium"><%= t(".noscript") %></p>
+    </noscript>
+  </div>
+</section>

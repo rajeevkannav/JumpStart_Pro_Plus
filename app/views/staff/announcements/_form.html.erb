@@ -4,33 +4,33 @@
 
 <%= form_with model: [ :staff, announcement ], class: "space-y-6 w-full" do |form| %>
   <div>
-    <%= form.label :title, class: "block text-sm font-medium text-ink mb-2" %>
+    <%= form.label :title, t(".title_label"), class: "block text-sm font-medium text-ink mb-2" %>
     <%= form.text_field :title, required: true, maxlength: 200,
           aria: { invalid: announcement.errors[:title].any? || nil }, class: field_class %>
   </div>
 
   <div>
-    <%= form.label :kind, class: "block text-sm font-medium text-ink mb-2" %>
-    <%= form.select :kind, Announcement::KINDS.map { |kind| [ Announcement::KIND_LABELS.fetch(kind), kind ] }, {},
+    <%= form.label :kind, t(".kind_label"), class: "block text-sm font-medium text-ink mb-2" %>
+    <%= form.select :kind, Announcement::KINDS.map { |kind| [ Announcement.kind_label(kind), kind ] }, {},
           aria: { invalid: announcement.errors[:kind].any? || nil }, class: field_class %>
   </div>
 
   <div>
-    <%= form.label :body, class: "block text-sm font-medium text-ink mb-2" %>
+    <%= form.label :body, t(".body_label"), class: "block text-sm font-medium text-ink mb-2" %>
     <%= form.text_area :body, required: true, rows: 8, maxlength: 10_000,
           aria: { invalid: announcement.errors[:body].any? || nil, describedby: "announcement_body_hint" }, class: field_class %>
-    <p id="announcement_body_hint" class="mt-2 text-sm text-muted">Plain text. Blank lines start a new paragraph; HTML is shown as typed.</p>
+    <p id="announcement_body_hint" class="mt-2 text-sm text-muted"><%= t(".body_hint") %></p>
   </div>
 
   <div>
-    <%= form.label :published_at, "Publish at (UTC)", class: "block text-sm font-medium text-ink mb-2" %>
+    <%= form.label :published_at, t(".published_at_label"), class: "block text-sm font-medium text-ink mb-2" %>
     <%= form.datetime_field :published_at,
           aria: { invalid: announcement.errors[:published_at].any? || nil, describedby: "announcement_published_at_hint" }, class: field_class %>
-    <p id="announcement_published_at_hint" class="mt-2 text-sm text-muted">Leave blank to keep it as a draft.</p>
+    <p id="announcement_published_at_hint" class="mt-2 text-sm text-muted"><%= t(".published_at_hint") %></p>
   </div>
 
   <div class="flex flex-wrap items-center gap-4">
-    <%= form.submit "Save announcement", class: "min-h-[44px] bg-action hover:bg-action-hover text-white font-medium py-2 px-4 rounded-none cursor-pointer border-0 transition-colors text-base focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" %>
-    <%= link_to "Cancel", staff_announcements_path, class: "text-action hover:underline font-medium" %>
+    <%= form.submit t(".submit"), class: "min-h-[44px] bg-action hover:bg-action-hover text-white font-medium py-2 px-4 rounded-none cursor-pointer border-0 transition-colors text-base focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" %>
+    <%= link_to t(".cancel"), staff_announcements_path, class: "text-action hover:underline font-medium" %>
   </div>
 <% end %>

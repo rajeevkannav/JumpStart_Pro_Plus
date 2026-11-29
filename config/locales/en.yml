@@ -1,4 +1,7 @@
 # English strings for the app shell, authentication and settings screens.
+# The rest of the app has its own files next to this one: accounts.en.yml,
+# staff.en.yml, notifications.en.yml, pages.en.yml, mailers.en.yml and
+# models.en.yml (I18n merges them; every file uses the same tree).
 #
 # Views use lazy lookups (`t(".title")` in app/views/sessions/new.html.erb
 # reads `en.sessions.new.title`); controllers use explicit keys under
@@ -226,6 +229,8 @@ en:
         warning: "Copy it now and keep it somewhere safe. This is the only time it will be shown."
         token_label: "Your new token"
         copy: "Copy token"
+        copied: "Copied to clipboard."
+        copy_failed: "Couldn't copy automatically. The token is selected; copy it manually."
         saved: "I've saved my token"
     connected_accounts:
       index:

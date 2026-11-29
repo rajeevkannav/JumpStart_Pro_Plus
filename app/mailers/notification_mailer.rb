@@ -9,7 +9,7 @@ class NotificationMailer < ApplicationMailer
 
     @message = @notification.message
     @link = absolute_url(@notification.url)
-    mail to: @user.email_address, subject: @message.truncate(120)
+    mail to: @user.email_address, subject: default_i18n_subject(message: @message.truncate(120))
   end
 
   private

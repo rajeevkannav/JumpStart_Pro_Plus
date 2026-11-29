@@ -13,7 +13,7 @@ module Accounts
     include AccountScoped
 
     rate_limit to: 30, within: 1.minute, only: :destroy, with: -> {
-      redirect_to account_members_path, alert: "Try again later."
+      redirect_to account_members_path, alert: t("flashes.rate_limited")
     }
 
     helper_method :can_remove?
@@ -32,9 +32,9 @@ module Accounts
 
       if leaving
         Current.account = Current.session.reload.current_account
-        redirect_to current_account_path, notice: "You left #{account.name}."
+        redirect_to current_account_path, notice: t("flashes.accounts.members.left", account: account.name)
       else
-        redirect_to account_members_path, notice: "Removed #{membership.user.email_address} from #{account.name}."
+        redirect_to account_members_path, notice: t("flashes.accounts.members.removed", email: membership.user.email_address, account: account.name)
       end
     rescue Account::MembershipError => e
       redirect_to account_members_path, alert: e.message

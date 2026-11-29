@@ -78,7 +78,9 @@ class ApplicationNotifier < Noticed::Event
       account&.name
     end
 
-    # One sentence shown in the bell dropdown and on /notifications.
+    # One sentence shown in the bell dropdown and on /notifications, read
+    # from the locale file (notifiers.<name>.*) when it is shown, so it
+    # follows the reader's locale and later wording changes.
     def message
       raise NotImplementedError, "#{self.class.name} must define #message"
     end

@@ -38,6 +38,6 @@ class NotificationBroadcast
     Turbo::StreamsChannel.broadcast_replace_to(*stream, target: "notifications-bell-actions",
       partial: "notifications/bell_actions", locals: { unread_count: unread_count })
     Turbo::StreamsChannel.broadcast_update_to(*stream, target: "notifications-live",
-      content: ERB::Util.html_escape("New notification: #{@notification.message}"))
+      content: ERB::Util.html_escape(I18n.t("notifications.live.new", message: @notification.message)))
   end
 end
