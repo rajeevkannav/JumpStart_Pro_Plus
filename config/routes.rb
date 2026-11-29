@@ -85,6 +85,8 @@ Rails.application.routes.draw do
       match "*path", to: "base#not_found", via: :all, as: :not_found
     end
   end
+  # Public API reference (static; every /api/v1 route must appear on it).
+  get "docs/api", to: "docs#api", as: :api_docs
   # Hotwire Native path configuration (public; ios_v1 and android_v1).
   get "configurations/:platform", to: "configurations#show", as: :hotwire_native_configuration,
     format: true, constraints: { platform: /(ios|android)_v1/, format: "json" }

@@ -59,8 +59,11 @@
 
     <% unless try(:turbo_native_app?) %>
       <footer class="border-t border-rule mt-auto py-6 bg-paper">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center text-sm text-muted">
-          &copy; <%= Time.current.year %> JumpStart Pro Plus. All rights reserved.
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center text-sm text-muted flex flex-wrap justify-center items-center gap-x-6 gap-y-2">
+          <span>&copy; <%= Time.current.year %> JumpStart Pro Plus. All rights reserved.</span>
+          <nav aria-label="Footer">
+            <%= link_to "API docs", api_docs_path, class: "inline-flex items-center min-h-[24px] text-action hover:underline" %>
+          </nav>
         </div>
       </footer>
     <% end %>
