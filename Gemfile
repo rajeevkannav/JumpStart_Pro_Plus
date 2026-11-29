@@ -56,3 +56,6 @@ gem "noticed", "~> 2.9"
 
 # Added by mogra
 gem "mission_control-jobs"
+
+# Added by mogra
+gem "simplecov", require: false

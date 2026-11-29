@@ -1,111 +1,165 @@
 # JumpStart Pro Plus
 
-A clean-room Rails 8 SaaS starter built feature-by-feature from GitHub Issues by **[ProductionLine (`mogra`)](https://github.com/rajeevkannav/ProductionLine)** v0.2.0, deployed to **Railway** (free plan) with a **Neon** free Postgres database.
+JumpStart Pro Plus is an open-source, multi-tenant SaaS starter on Rails 8.1 and Hotwire. It includes the parts most SaaS apps rebuild from scratch: sign-in with two-factor and OAuth, personal and team accounts with roles and invitations, Stripe billing, notifications, a JSON API, an Android app built on Hotwire Native, and staff tools. It runs on PostgreSQL with Solid Queue, Solid Cache and Solid Cable, so production needs only one web service and one database. The live demo runs on Railway's free plan with a Neon database.
 
-## Demo account
-To create a demo account, set the following environment variables in your Railway project:
-- `DEMO_EMAIL`: The email address for the demo user.
-- `DEMO_PASSWORD`: A secure password (12+ characters).
+Built and verified, issue by issue, by **[ProductionLine (`mogra`)](https://github.com/rajeevkannav/ProductionLine)**.
 
-Then run `bin/rails db:seed` by hand (seeding never runs automatically on deploy). Each run creates or updates the demo user and, without duplicating anything, a "Demo Team" account they own with two demo members (`demo-member-1@example.com` as admin, `demo-member-2@example.com` as member, with random passwords that are never printed), one pending invitation and one published announcement. Set `DEMO_STAFF=true` to make the demo user staff.
+**Live demo:** <https://jumpstartproplus-production.up.railway.app> (billing uses Stripe test mode only)
 
-## How it works
+## Features
 
-Open an issue with the **Feature** or **Bug** template. `mogra` routes it to a stack, builds the change on `mogra/issue-<N>`, opens a PR, and an independent verifier runs Minitest, RuboCop, Brakeman, bundler-audit, Gitleaks, Playwright a11y/reflow, and SBOM. When all gates pass it merges to `main` and Railway auto-deploys; `mogra` checks `/up` and comments the live URL.
+Each feature has a page in the [wiki](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki).
 
-Web ships first. Android and iOS issues start once auth, multi-tenancy, API v1, and the Hotwire Native path-configuration endpoints are live on Railway.
+| Feature | What you get |
+| :--- | :--- |
+| [Authentication](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Authentication) | Sign-up with email confirmation, password reset, sudo mode, TOTP two-factor with recovery codes, GitHub and Google sign-in, session management, account deletion |
+| [Accounts and teams](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Accounts-and-Teams) | Personal and team accounts, owner/admin/member roles, invitations, ownership transfer, account switching |
+| [Billing](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Billing) | Stripe (test mode) through Pay: plans from `config/plans.yml`, Embedded Checkout, billing portal, one-time support pack, PDF receipts, webhooks |
+| [Notifications](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Notifications) | In-app bell with live updates, per-type email preferences |
+| [Announcements](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Announcements) | "What's New" posts written by staff, with unread markers |
+| [API](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/API) | Personal API tokens and a JSON API v1, documented at `/docs/api` |
+| [Hotwire Native and Android](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Hotwire-Native-and-Android) | Path configuration endpoints and an Android app in `clients/android` |
+| [Staff tools](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Staff-Tools) | `/staff`: dashboard, users, audit log, impersonation, jobs dashboard, read-only configuration, announcements |
+| [Data retention](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Data-Retention) | Scheduled cleanup of stale records and a database-size watchdog for small free-tier databases |
+| [Demo data](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Demo-Data) | Idempotent seeds for a demo user, team, members, invitation and announcement |
+| [SEO](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/SEO) | Page titles and meta tags, `sitemap.xml`, `robots.txt` |
+| [Internationalization](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Internationalization) | All user-facing text in `config/locales/*.yml` |
+| [Accessibility](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Accessibility) | Playwright + axe checks (WCAG 2.2 AA) and 320px reflow tests on every core page |
 
-## Setup
+## Local setup
 
-### 1. Repository settings
-- **Settings → Actions → General:** Workflow permissions **Read and write**; enable **Allow GitHub Actions to create and approve pull requests**.
-- **Settings → General → Pull Requests:** enable **Allow auto-merge**.
-- **Settings → Code security:** enable **Private vulnerability reporting** and **Dependabot alerts**.
+### Prerequisites
 
-### 2. Secrets (never commit)
+| Tool | Version | Pinned in |
+| :--- | :--- | :--- |
+| Ruby | 3.4.13 | `.ruby-version` |
+| Node.js | 22.23.5 | `.node-version` |
+| Yarn | 1.22.22 | `Dockerfile` (`YARN_VERSION`) |
+| PostgreSQL | A local server (production uses Neon) | `config/database.yml` (`pg` gem `~> 1.1`) |
+
+### Install and run
 
 ```sh
-gh secret set MOGRA_BOT_TOKEN -R rajeevkannav/JumpStart_Pro_Plus
-gh secret set GEMINI_API_KEY -R rajeevkannav/JumpStart_Pro_Plus
+git clone https://github.com/rajeevkannav/JumpStart_Pro_Plus.git
+cd JumpStart_Pro_Plus
+bin/setup          # installs gems and JS packages, prepares the database, starts the server
+bin/dev            # later runs: Rails server + esbuild + Tailwind watchers (Procfile.dev)
 ```
 
-| Secret | When | Purpose |
-| :--- | :--- | :--- |
-| `MOGRA_BOT_TOKEN` | Now | Fine-grained PAT: Contents, Issues, Pull requests R/W; Metadata R |
-| `GEMINI_API_KEY` | Now | Default `gemini-cli` harness |
-| `RAILS_MASTER_KEY` | Before the first issue | 32 hex characters. Never committed |
-| `RAILWAY_APP_URL` | After Railway setup | Public URL |
-| `DEMO_EMAIL`, `DEMO_PASSWORD` | Optional | Demo account credentials |
+Open <http://localhost:3000> and sign up. Without `RESEND_API_KEY`, no email is sent; each skipped email is logged in one line.
 
-### 3. Neon + Railway (no credit card)
-1. **Neon:** create a project (AWS US West), then copy the **direct** connection string.
-2. **Railway:** **New Project → Deploy from GitHub repo** → this repo.
-3. Service **Variables:** `DATABASE_URL` (Neon string), `RAILS_MASTER_KEY`, `PORT=80`, `DEMO_EMAIL`, `DEMO_PASSWORD`.
+### Tests
 
-### 4. Billing with Stripe (test mode only, optional)
-Billing stays off, and every billing page and the webhook endpoint answer 404, until **test-mode** keys are set. Live keys (`pk_live_`/`sk_live_`) are refused: billing stays off and the log says so in one line.
+```sh
+bin/rails test     # Minitest (models, controllers, integration, jobs, mailers) with coverage
+yarn test:e2e      # Playwright: axe (WCAG 2.2 AA) and 320px reflow on every core page
+```
 
-| Variable | Value |
+`yarn test:e2e` runs the app in the test environment on a spare port (`E2E_PORT`, default 3217). It creates its own users with random passwords and empties the test database before and after the run.
+
+### Optional integrations
+
+Each integration stays off until its variables are set. Put them in your shell or a local `.env` (ignored by Git). Never commit values.
+
+| Variables | What they enable |
 | :--- | :--- |
-| `STRIPE_PUBLIC_KEY` | Stripe **test** publishable key (`pk_test_…`) |
-| `STRIPE_SECRET_KEY` | Stripe **test** secret key (`sk_test_…`) |
-| `STRIPE_PRICE_PRO_MONTHLY`, `STRIPE_PRICE_PRO_YEARLY` | Test-mode price ids (`price_…`); a plan without one is hidden |
-| `STRIPE_PRICE_SUPPORT_PACK` | Test-mode **one-time** price id (`price_…`) of the Support pack; without it the pack is hidden and its pages return 404 |
-| `STRIPE_WEBHOOK_SECRET` | Signing secret of the webhook endpoint below (`whsec_…`) |
+| `STRIPE_PUBLIC_KEY`, `STRIPE_SECRET_KEY` | Billing. Test-mode keys only; live keys are refused and billing stays off. Without them every billing page returns 404 |
+| `STRIPE_PRICE_PRO_MONTHLY`, `STRIPE_PRICE_PRO_YEARLY` | The paid plans in `config/plans.yml`; a plan without a price id is hidden |
+| `STRIPE_PRICE_SUPPORT_PACK` | The one-time support pack |
+| `STRIPE_WEBHOOK_SECRET` | The webhook endpoint `/pay/webhooks/stripe` (404 without it). Locally: `stripe listen --forward-to localhost:3000/pay/webhooks/stripe` |
+| `RESEND_API_KEY`, `MAIL_FROM`, `APP_HOST` | Email over Resend's HTTP API (confirmations, resets, invitations, receipts, notifications). Without a key, emails are skipped with one log line each |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | "Sign in with GitHub" |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | "Sign in with Google" |
+| `DATABASE_SIZE_WARN_MB` | Threshold for the staff database-size warning |
+| `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY`, `ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY`, `ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT` | Explicit encryption keys; otherwise they are derived from `secret_key_base` |
 
-**Webhook endpoint** (keeps subscriptions in sync when they renew, fail, or are cancelled in Stripe):
-1. In the Stripe Dashboard, switch on **Test mode**, then open **Developers → Webhooks → Add endpoint**.
-2. **Endpoint URL:** `https://<your Railway domain>/pay/webhooks/stripe`.
-3. **Events to send:** `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_succeeded`, `invoice.payment_failed`, `charge.succeeded`, `charge.failed`, `charge.refunded` (the charge events fill the **Invoices** list on the billing page).
-4. After saving, click **Reveal** under **Signing secret** and copy the `whsec_…` value.
-5. In Railway, open the service → **Variables** → add `STRIPE_WEBHOOK_SECRET` with that value. Railway redeploys the service.
-6. Back in Stripe, use **Send test webhook** (or `stripe trigger customer.subscription.updated` with the Stripe CLI) and check that the delivery shows `200`.
+### Staff
 
-How it behaves:
-- A request without a valid `Stripe-Signature` for `STRIPE_WEBHOOK_SECRET` gets `400` and changes nothing. With no secret set, the endpoint returns `404`.
-- Each event is stored (`Pay::Webhook`, plus a `stripe_events` row keyed by the Stripe event id) before a background job applies it. Active Job runs in-process here, so if the app sleeps or restarts before the job runs, the event is applied when Stripe re-delivers it or when the next webhook arrives. The same event twice changes nothing, and an older event that arrives after a newer one is skipped.
-- A cancelled subscription keeps its plan until the paid period ends, then the account is back on **Free**. A failed renewal shows the owner a "Payment failed" banner on the billing page until a payment succeeds.
+No form can make anyone staff. Grant or revoke it from the command line:
 
-**Billing portal:** the owner's billing page has **Open billing portal** (sudo required), which opens Stripe's hosted portal to update the card, download invoices or cancel, then returns to the billing page. In the Stripe Dashboard (test mode), save the portal settings once under **Settings → Billing → Customer portal**, or Stripe refuses to open it. Cancelling there "at period end" shows **Cancels on <date>** on the billing page once the webhook arrives.
-- For local testing, run `stripe listen --forward-to localhost:3000/pay/webhooks/stripe` and set `STRIPE_WEBHOOK_SECRET` to the secret it prints.
+```sh
+bin/rails "staff:grant[person@example.com]"
+bin/rails "staff:revoke[person@example.com]"
+```
 
-**Support pack and receipts:**
-- The owner's billing page offers a **Support pack**, a one-time purchase through Stripe Embedded Checkout (`mode: payment`, sudo required). In Stripe (test mode), create a product with a **one-off** price and set `STRIPE_PRICE_SUPPORT_PACK` to its id.
-- Every successful charge (support pack or subscription) gets a PDF receipt with the account name, billing email, amount, date and the card's last 4 digits only. The owner downloads it from **Receipts** on the billing page (`/accounts/:account_id/billing/receipts/:id.pdf`). Everyone else gets a 404.
-- The receipt is also emailed to the billing email when the `charge.succeeded` webhook arrives, once per charge even if Stripe delivers the event more than once. It is sent through Resend once `RESEND_API_KEY` is set (see below); if sending fails, the receipt stays unsent and is retried.
+### Demo data
 
-### 5. Email with Resend (optional)
-Free hosts block outbound SMTP, so production sends email over HTTPS through [Resend](https://resend.com)'s API. Without `RESEND_API_KEY` the app works as before: no email is sent, and the log has one line per skipped email.
+Set `DEMO_EMAIL` and `DEMO_PASSWORD` (12+ characters), optionally `DEMO_STAFF=true`, then run `bin/rails db:seed`. Each run creates or updates the demo user and a "Demo Team" with two members, a pending invitation and an announcement, without duplicating anything. Member passwords are random and never printed. Seeds never run on deploy.
 
-| Variable | Value |
+## Deploying (Railway + Neon)
+
+1. **Neon:** create a project and copy its **direct** (non-pooled) connection string.
+2. **Railway:** New Project → Deploy from GitHub repo → this repository. `railway.toml` builds the `Dockerfile`, health-checks `/up` and lets the service sleep when idle.
+3. **Service variables:** `DATABASE_URL`, `RAILS_MASTER_KEY`, `PORT=80`, plus any optional variables above (set `APP_HOST` to your Railway domain).
+4. Deploy. `bin/docker-entrypoint` runs `rails db:prepare` on boot, so migrations apply automatically. Check that `/up` returns 200.
+5. For billing, add a Stripe test-mode webhook endpoint at `https://<your domain>/pay/webhooks/stripe` and set `STRIPE_WEBHOOK_SECRET` to its signing secret.
+
+### Android debug APK
+
+The app opens the live demo by default. With JDK 17 and Gradle 8.11.1:
+
+```sh
+cd clients/android
+gradle test lint assembleDebug
+gradle assembleDebug -PappUrl=https://your-app.example   # point at another deployment (https only)
+```
+
+The APK is written to `clients/android/app/build/outputs/apk/debug/app-debug.apk`. See [`clients/android/README.md`](clients/android/README.md).
+
+## Architecture and practices
+
+```mermaid
+flowchart LR
+  B[Browser / Android app] -->|HTTPS| T[Thruster]
+  T --> P[Puma + Rails]
+  P -->|Turbo Drive, Frames, Streams| B
+  P --> DB[(PostgreSQL / Neon)]
+  P -->|perform_later| Q[Active Job]
+  Q --> DB
+  Q -->|Resend HTTP API| M[Email]
+  S[Stripe webhooks] --> P
+  P -->|Solid Cable| B
+  DB --- SC[Solid Queue, Cache, Cable tables]
+```
+
+One web service and one database: Solid Queue, Solid Cache and Solid Cable keep their tables in the primary PostgreSQL database, so there is no Redis and no worker service. Recurring jobs (`config/recurring.yml`) run rarely, so the service can sleep when idle.
+
+The code follows these conventions:
+
+| Convention | Example |
 | :--- | :--- |
-| `RESEND_API_KEY` | Resend API key (`re_…`), with **Sending access**. Never committed; it is filtered from logs and error messages |
-| `MAIL_FROM` | Sender, e.g. `JumpStart <mail@your-domain.com>`. Default: `JumpStart <onboarding@resend.dev>` (Resend's test sender, which only delivers to your own Resend account's email until you verify a domain) |
-| `APP_HOST` | Public host used in email links, e.g. `your-app.up.railway.app` (no `https://`) |
+| Tenant data is loaded through `Current.account`, never with an unscoped `find` | [`app/controllers/concerns/account_scoped.rb`](app/controllers/concerns/account_scoped.rb) |
+| Anything a user may not see returns 404, not 403 | [`app/controllers/concerns/require_staff.rb`](app/controllers/concerns/require_staff.rb) |
+| Sensitive actions (2FA, API tokens, deletion, ownership transfer, billing) require a recent password check (sudo mode) | [`app/controllers/concerns/require_sudo.rb`](app/controllers/concerns/require_sudo.rb) |
+| Slow or external work runs in background jobs | [`app/jobs/stripe_webhook_job.rb`](app/jobs/stripe_webhook_job.rb) |
+| Hotwire Native apps get the same pages; only presentation differs (no web chrome) | [`app/views/layouts/application.html.erb`](app/views/layouts/application.html.erb) |
+| All user-facing text lives in locale files | [`config/locales/accounts.en.yml`](config/locales/accounts.en.yml) |
+| Accessibility and 320px reflow are tests, not reviews | [`test/e2e/accessibility.spec.ts`](test/e2e/accessibility.spec.ts) |
 
-1. In Resend, open **API Keys → Create API key** and copy it; to send to anyone, verify your domain under **Domains** and use it in `MAIL_FROM`.
-2. In Railway, add the three variables to the service. Railway redeploys it.
-3. Request a password reset for your own email and check it arrives.
+## Testing and coverage
 
-Password resets, email confirmations, invitations and receipts all go through Resend. A Resend error raises, so mail sent in the background (`deliver_later`) is retried with backoff (up to 5 attempts); invitations and sign-up confirmations never fail the request because of mail.
+- **876 Minitest tests**, including integration tests proving one account cannot read, change or delete another account's data.
+- **Line coverage: 96.30%** (2216 of 2301 lines), measured with [SimpleCov](https://github.com/simplecov-ruby/simplecov) on every `bin/rails test` run, parallel workers merged. The report is written to `coverage/index.html` (ignored by Git).
+- The suite fails if coverage drops below **96%** (`minimum_coverage` in `test/test_helper.rb`).
+- Playwright checks every core page signed out, signed in and as staff, at 1280px and 320px.
 
-### 6. Live notifications (Action Cable on Solid Cable)
-The notification bell updates without a page reload: each new notification is broadcast over Turbo Streams to its recipient's own signed stream. Action Cable uses Solid Cable, so messages sit in the `solid_cable_messages` table in the same Neon database; no Redis or extra service is needed.
+## Security
 
-To keep the free tier asleep when idle (`config/cable.yml`, `config/initializers/solid_cable_idle.rb`):
+- **Static analysis and scanning:** Brakeman, bundler-audit, Gitleaks and CodeQL run on every pull request.
+- **Content Security Policy:** [`config/initializers/content_security_policy.rb`](config/initializers/content_security_policy.rb), with Stripe origins allowed only where needed.
+- **Encrypted attributes:** TOTP secrets use Active Record encryption.
+- **Rate limits** on sign-in, password reset, sudo, two-factor and other sensitive endpoints.
+- **API tokens** are shown once and stored only as SHA-256 digests.
+- **Audit log** of staff actions, including impersonation.
+- **Staff-only pages return 404** to everyone else, so they are not discoverable.
+- Secrets come from environment variables only and are filtered from logs.
 
-- Solid Cable polls for new messages at most once a second (`polling_interval: 1.second`).
-- It polls only while at least one browser is connected. When the last tab closes, the polling thread stops; the next visitor starts it again. Sending a notification while nobody is connected only writes one row (kept for a day) and starts no polling.
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
-If nobody is connected, nothing is lost: the bell is rendered from the database on every page load.
+## Credits
 
-### 7. Email notifications
-Each user picks which notifications are also emailed at `/settings/notifications` (linked from settings and the notifications inbox). In-app notifications are always created. By default, failed payments and role changes are emailed; accepted invitations and new subscriptions are not. The switches live in `users.notification_preferences` (JSON). A type that was never saved uses its default, so existing users need no backfill.
-
-Emails go through `NotificationMailer` with `deliver_later`, so they use Resend like the other mail. They are sent only after the change commits, only to confirmed addresses, and the switch is checked again at send time. Every email links to `/settings/notifications`.
-
-## Accessibility checks
-`npm run test:e2e` runs Playwright (Chromium) against the app in the test environment, on the test database and a spare port (`E2E_PORT`, default 3217). It visits every core page signed out, signed in and as staff, at 1280px and 320px wide, and fails on any axe violation (WCAG 2.0/2.1/2.2 A and AA) or any horizontal overflow. Test users and their password are generated at run time; the test database is emptied before and after the run, so Minitest fixtures load cleanly afterwards.
+Built and verified, issue by issue, by [ProductionLine (`mogra`)](https://github.com/rajeevkannav/ProductionLine).
 
 ## License
+
 [MIT](LICENSE)
