@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <title>JumpStart Pro Plus</title>
+    <title><%= page_title %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -10,7 +10,8 @@
     <%= yield :head %>
   </head>
   <body class="bg-paper text-ink font-sans antialiased min-h-screen flex flex-col">
-    <% unless try(:turbo_native_app?) %>
+    <%# Hotwire Native apps show their own title bar and tabs; this is presentation only, never authorization. %>
+    <% unless hotwire_native_app? %>
       <header class="bg-ink text-white border-b border-rule">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between flex-wrap gap-3">
           <%= link_to "JumpStart Pro Plus", root_path, class: "font-serif text-xl text-white hover:text-mist transition-colors no-underline font-normal" %>
@@ -57,7 +58,7 @@
       <%= yield %>
     </main>
 
-    <% unless try(:turbo_native_app?) %>
+    <% unless hotwire_native_app? %>
       <footer class="border-t border-rule mt-auto py-6 bg-paper">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center text-sm text-muted flex flex-wrap justify-center items-center gap-x-6 gap-y-2">
           <span>&copy; <%= Time.current.year %> JumpStart Pro Plus. All rights reserved.</span>
