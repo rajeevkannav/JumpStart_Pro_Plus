@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Keep the classic (non edge-to-edge) window on Android 15 so the web
+         content and the Hotwire toolbar are not drawn under the system bars. -->
+    <style name="Theme.JumpStart" parent="Base.Theme.JumpStart">
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+    </style>
+</resources>

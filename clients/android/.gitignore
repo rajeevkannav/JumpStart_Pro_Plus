@@ -1,0 +1,10 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.cxx/
+# The wrapper jar is binary and not committed; CI runs `gradle` directly.
+gradle/wrapper/gradle-wrapper.jar

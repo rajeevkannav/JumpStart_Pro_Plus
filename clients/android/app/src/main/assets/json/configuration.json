@@ -1,0 +1,58 @@
+{
+  "settings": {},
+  "rules": [
+    {
+      "patterns": [".*"],
+      "properties": {
+        "context": "default",
+        "pull_to_refresh_enabled": true,
+        "uri": "hotwire://fragment/web"
+      }
+    },
+    {
+      "patterns": [
+        "/new$",
+        "/edit$",
+        "^/session/new$",
+        "^/session/two_factor$",
+        "^/registration/new$",
+        "^/passwords/new$",
+        "^/sudo/new$",
+        "^/settings/.*"
+      ],
+      "properties": {
+        "context": "modal",
+        "pull_to_refresh_enabled": false,
+        "uri": "hotwire://fragment/web/modal/sheet"
+      }
+    },
+    {
+      "patterns": [
+        "^/$",
+        "^/account$",
+        "^/notifications$",
+        "^/whats_new$"
+      ],
+      "properties": {
+        "context": "default",
+        "presentation": "default",
+        "pull_to_refresh_enabled": true,
+        "uri": "hotwire://fragment/web"
+      }
+    },
+    {
+      "patterns": [
+        "^/accounts/[^/]+/checkout/new$",
+        "^/accounts/[^/]+/support_pack/new$",
+        "^/accounts/[^/]+/billing_portal$",
+        "^/auth/.*"
+      ],
+      "properties": {
+        "context": "default",
+        "presentation": "none",
+        "open_externally": true,
+        "uri": "hotwire://fragment/web"
+      }
+    }
+  ]
+}
