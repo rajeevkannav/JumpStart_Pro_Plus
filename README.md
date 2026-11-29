@@ -8,23 +8,23 @@ Built and verified, issue by issue, by **[ProductionLine (`mogra`)](https://gith
 
 ## Features
 
-Each feature has a page in the [wiki](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki).
+Each feature has a step-by-step guide in the [wiki](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki), written so you can try it on the live demo. The wiki source lives in [`docs/wiki/`](docs/wiki).
 
 | Feature | What you get |
 | :--- | :--- |
-| [Authentication](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Authentication) | Sign-up with email confirmation, password reset, sudo mode, TOTP two-factor with recovery codes, GitHub and Google sign-in, session management, account deletion |
+| [Getting started](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Getting-Started) | Sign-up with email confirmation, sign-in and sign-out |
+| [Sign-in and security](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Sign-In-and-Security) | Password reset, sudo mode, TOTP two-factor with recovery codes, GitHub and Google sign-in, session management, account deletion |
 | [Accounts and teams](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Accounts-and-Teams) | Personal and team accounts, owner/admin/member roles, invitations, ownership transfer, account switching |
 | [Billing](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Billing) | Stripe (test mode) through Pay: plans from `config/plans.yml`, Embedded Checkout, billing portal, one-time support pack, PDF receipts, webhooks |
-| [Notifications](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Notifications) | In-app bell with live updates, per-type email preferences |
-| [Announcements](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Announcements) | "What's New" posts written by staff, with unread markers |
+| [Notifications and What's New](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Notifications-and-Whats-New) | In-app bell with live updates, per-type email preferences, "What's New" announcements with unread markers |
 | [API](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/API) | Personal API tokens and a JSON API v1, documented at `/docs/api` |
-| [Hotwire Native and Android](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Hotwire-Native-and-Android) | Path configuration endpoints and an Android app in `clients/android` |
+| [Android app](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Android-App) | Hotwire Native path configuration and an Android app in `clients/android` |
 | [Staff tools](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Staff-Tools) | `/staff`: dashboard, users, audit log, impersonation, jobs dashboard, read-only configuration, announcements |
-| [Data retention](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Data-Retention) | Scheduled cleanup of stale records and a database-size watchdog for small free-tier databases |
-| [Demo data](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Demo-Data) | Idempotent seeds for a demo user, team, members, invitation and announcement |
-| [SEO](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/SEO) | Page titles and meta tags, `sitemap.xml`, `robots.txt` |
-| [Internationalization](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Internationalization) | All user-facing text in `config/locales/*.yml` |
-| [Accessibility](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Accessibility) | Playwright + axe checks (WCAG 2.2 AA) and 320px reflow tests on every core page |
+| [Operations](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Operations) | Retention cleanup, database-size watchdog, idempotent demo seeds, backups |
+| [Accessibility and languages](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/Accessibility-and-Languages) | Playwright + axe checks (WCAG 2.2 AA), 320px reflow tests, all user-facing text in `config/locales/*.yml` |
+| [FAQ](https://github.com/rajeevkannav/JumpStart_Pro_Plus/wiki/FAQ) | Common questions about the demo |
+
+SEO basics are built in too: page titles and meta tags, `sitemap.xml` and `robots.txt`.
 
 ## Local setup
 
@@ -156,10 +156,10 @@ The code follows these conventions:
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
-## Credits
-
-Built and verified, issue by issue, by [ProductionLine (`mogra`)](https://github.com/rajeevkannav/ProductionLine).
-
 ## License
 
 [MIT](LICENSE)
+
+## Credits
+
+Built and verified, issue by issue, by [ProductionLine (`mogra`)](https://github.com/rajeevkannav/ProductionLine).
