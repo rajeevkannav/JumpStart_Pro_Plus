@@ -89,5 +89,15 @@ Free hosts block outbound SMTP, so production sends email over HTTPS through [Re
 
 Password resets, email confirmations, invitations and receipts all go through Resend. A Resend error raises, so mail sent in the background (`deliver_later`) is retried with backoff (up to 5 attempts); invitations and sign-up confirmations never fail the request because of mail.
 
+### 6. Live notifications (Action Cable on Solid Cable)
+The notification bell updates without a page reload: each new notification is broadcast over Turbo Streams to its recipient's own signed stream. Action Cable uses Solid Cable, so messages sit in the `solid_cable_messages` table in the same Neon database; no Redis or extra service is needed.
+
+To keep the free tier asleep when idle (`config/cable.yml`, `config/initializers/solid_cable_idle.rb`):
+
+- Solid Cable polls for new messages at most once a second (`polling_interval: 1.second`).
+- It polls only while at least one browser is connected. When the last tab closes, the polling thread stops; the next visitor starts it again. Sending a notification while nobody is connected only writes one row (kept for a day) and starts no polling.
+
+If nobody is connected, nothing is lost: the bell is rendered from the database on every page load.
+
 ## License
 [MIT](LICENSE)

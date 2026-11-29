@@ -19,6 +19,8 @@
               <span class="text-mist text-xs sm:text-sm truncate max-w-[160px] sm:max-w-xs"><%= Current.user.email_address %></span>
               <%= render "shared/account_switcher" if Current.account %>
               <%= render "shared/notifications_bell" %>
+              <%# Signed stream name, checked again by NotificationsChannel: only this user can subscribe. %>
+              <%= turbo_stream_from(*NotificationBroadcast.stream_for(Current.user), channel: NotificationsChannel) %>
               <% unread_announcements = Announcement.unread_by?(Current.user) %>
               <%= link_to whats_new_path, id: "whats-new-link", class: "inline-flex items-center gap-1.5 text-white hover:text-mist font-medium no-underline hover:underline text-xs sm:text-sm" do %>
                 <span>What's New</span>
