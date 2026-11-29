@@ -1,0 +1,20 @@
+<%# Locals: providers (enabled provider keys), label ("Continue with"),
+    origin (optional same-site path to come back to), heading (optional). %>
+<% origin = local_assigns[:origin] %>
+<% if providers.any? %>
+  <div class="w-full">
+    <% if local_assigns[:heading] %>
+      <p class="text-xs uppercase tracking-widest text-muted font-medium mb-3"><%= heading %></p>
+    <% end %>
+    <ul role="list" class="space-y-3">
+      <% providers.each do |provider| %>
+        <li>
+          <%= button_to "#{label} #{OauthProviders.name_for(provider)}", "/auth/#{provider}",
+                method: :post, params: (origin ? { origin: origin } : {}), data: { turbo: false },
+                form_class: "w-full",
+                class: "w-full min-h-[44px] px-4 py-2 bg-paper text-ink border border-ink rounded-none cursor-pointer font-medium text-base hover:bg-mist focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

@@ -10,6 +10,7 @@ class SeedTest < ActionDispatch::IntegrationTest
     AccountUser.delete_all
     Account.delete_all
     Session.delete_all
+    ConnectedAccount.delete_all
     User.delete_all
   end
 

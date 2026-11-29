@@ -4,6 +4,11 @@ Rails.application.routes.draw do
   get "session/two_factor", to: "sessions/two_factors#new", as: :new_session_two_factor
   post "session/two_factor", to: "sessions/two_factors#create", as: :session_two_factor
   resource :sudo, only: [ :new, :create ]
+  # Sign in with GitHub/Google. POST /auth/:provider (the request phase) is
+  # handled by the OmniAuth middleware; disabled providers 404.
+  get "auth/failure", to: "omniauth_callbacks#failure", as: :omniauth_failure
+  get "auth/:provider/callback", to: "omniauth_callbacks#create", as: :omniauth_callback,
+    constraints: { provider: Regexp.union(%w[ github google_oauth2 ]) }
   resources :passwords, param: :token
   resource :registration, only: [ :new, :create ]
   resource :email_confirmation, only: [ :show, :create ]
@@ -33,6 +38,8 @@ Rails.application.routes.draw do
     post "account/delete", to: "account_deletions#create", as: :account_deletion
     # TOTP two-factor for Current.user (sudo required to change it).
     resource :two_factor, only: %i[ show new create destroy ]
+    # GitHub/Google identities of Current.user (sudo required to disconnect).
+    resources :connected_accounts, only: %i[ index destroy ]
   end
   # App-wide dashboard for staff only (everyone else gets a 404).
   get "staff", to: "staff/dashboard#show", as: :staff_dashboard

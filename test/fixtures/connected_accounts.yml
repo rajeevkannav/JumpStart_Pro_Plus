@@ -1,0 +1,11 @@
+one_github:
+  user: one
+  provider: github
+  uid: "1001"
+  email: one@example.com
+
+two_google:
+  user: two
+  provider: google_oauth2
+  uid: "2002"
+  email: two@example.com

@@ -1,6 +1,9 @@
 class User < ApplicationRecord
-  has_secure_password
+  # Validations are ours (below): people who signed up with GitHub or
+  # Google have no password until they set one.
+  has_secure_password validations: false
   has_many :sessions, dependent: :destroy
+  has_many :connected_accounts, dependent: :delete_all
   has_many :account_users, dependent: :destroy
   has_many :accounts, through: :account_users
   has_many :owned_accounts, class_name: "Account", foreign_key: :owner_id, inverse_of: :owner
@@ -19,6 +22,12 @@ class User < ApplicationRecord
 
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, length: { minimum: 12 }, allow_nil: true
+  validates :password, presence: true, on: :create, unless: :without_password
+  validates :password, confirmation: true, allow_nil: true
+  validate :password_within_bcrypt_limit
+
+  # Set when creating a user from a GitHub/Google sign-up.
+  attr_accessor :without_password
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
@@ -37,11 +46,31 @@ class User < ApplicationRecord
   end
 
   generates_token_for :password_reset, expires_in: 15.minutes do
-    password_salt.last(10)
+    password_salt&.last(10)
   end
 
   generates_token_for :email_confirmation, expires_in: 24.hours do
     email_address
+  end
+
+  # Creates a user (with their personal account) from a provider sign-up:
+  # no password, email already verified by the provider.
+  def self.create_from_oauth!(email:, provider:, uid:)
+    transaction do
+      user = create!(email_address: email, without_password: true, email_confirmed_at: Time.current)
+      user.connected_accounts.create!(provider: provider, uid: uid, email: email)
+      user
+    end
+  end
+
+  def password_set?
+    password_digest.present?
+  end
+
+  # A user without a password must keep at least one connected account,
+  # or they'd have no way left to sign in.
+  def can_disconnect?(connected_account)
+    password_set? || connected_accounts.where.not(id: connected_account.id).exists?
   end
 
   def email_confirmed?
@@ -103,12 +132,19 @@ class User < ApplicationRecord
   def soft_delete!
     transaction do
       sessions.destroy_all
+      connected_accounts.delete_all
       update!(deleted_at: Time.current, email_address: "deleted-#{id}@invalid")
       personal_account&.update!(name: email_address)
     end
   end
 
   private
+    def password_within_bcrypt_limit
+      return if password.blank? || password.bytesize <= ActiveModel::SecurePassword::MAX_PASSWORD_LENGTH_ALLOWED
+
+      errors.add(:password, :password_too_long)
+    end
+
     def consume_recovery_code(code)
       return false if RecoveryCode.normalize(code).length != RecoveryCode::LENGTH
 

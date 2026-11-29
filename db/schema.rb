@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_180001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -48,6 +48,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_180001) do
     t.datetime "updated_at", null: false
     t.index ["owner_id"], name: "index_accounts_on_owner_id"
     t.index ["owner_id"], name: "index_accounts_on_owner_id_personal", unique: true, where: "(personal = true)"
+  end
+
+  create_table "connected_accounts", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "provider", null: false
+    t.string "uid", null: false
+    t.string "email"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["provider", "uid"], name: "index_connected_accounts_on_provider_and_uid", unique: true
+    t.index ["user_id", "provider"], name: "index_connected_accounts_on_user_id_and_provider", unique: true
   end
 
   create_table "recovery_codes", force: :cascade do |t|
@@ -243,7 +254,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_180001) do
 
   create_table "users", force: :cascade do |t|
     t.string "email_address", null: false
-    t.string "password_digest", null: false
+    t.string "password_digest"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "email_confirmed_at"
@@ -260,6 +271,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_180001) do
   add_foreign_key "account_users", "accounts"
   add_foreign_key "account_users", "users"
   add_foreign_key "accounts", "users", column: "owner_id"
+  add_foreign_key "connected_accounts", "users"
   add_foreign_key "recovery_codes", "users"
   add_foreign_key "sessions", "accounts", on_delete: :nullify
   add_foreign_key "sessions", "users"

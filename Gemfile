@@ -37,3 +37,9 @@ end
 # Added by mogra
 gem "rotp"
 gem "rqrcode"
+
+# Added by mogra
+gem "omniauth"
+gem "omniauth-github"
+gem "omniauth-google-oauth2"
+gem "omniauth-rails_csrf_protection"
