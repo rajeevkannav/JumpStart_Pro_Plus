@@ -1,0 +1,7 @@
+<%# The bell's unread count (empty at 0). Rendered in the app shell and
+    re-broadcast by NotificationBroadcast with a new count. %>
+<span id="notifications-badge" class="inline-flex">
+  <% if unread_count.positive? %>
+    <span data-unread-count class="inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1.5 bg-paper text-ink text-xs font-bold forced-colors:border forced-colors:border-[CanvasText]"><%= unread_count %><span class="sr-only"> unread</span></span>
+  <% end %>
+</span>

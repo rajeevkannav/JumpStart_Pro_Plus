@@ -16,10 +16,27 @@
 class ApplicationNotifier < Noticed::Event
   # Creates one notification for +recipient+ about +account+. Returns the
   # event, or nil when there is no one to notify.
+  #
+  # Once every open transaction has committed (so a rolled-back change never
+  # shows up), the new notification is pushed live to the recipient's open
+  # pages (NotificationBroadcast).
   def self.notify(account:, recipient:, **params)
     return if account.nil? || recipient.nil? || recipient.deleted?
 
-    with(record: account, **params).deliver(recipient, enqueue_job: false)
+    event = with(record: account, **params).deliver(recipient, enqueue_job: false)
+    ActiveRecord.after_all_transactions_commit { event.broadcast_notifications }
+    event
+  end
+
+  # Broadcasts each of this event's notifications to its recipient's stream.
+  # A failed broadcast never fails the change that caused the notification:
+  # the bell is rebuilt from the database on the next page load anyway.
+  def broadcast_notifications
+    notifications.includes(:recipient).find_each do |notification|
+      NotificationBroadcast.new(notification).call
+    rescue StandardError => error
+      Rails.logger.warn("[notifications] broadcast failed for notification #{notification.id}: #{error.class}")
+    end
   end
 
   # True when an event of this notifier already carries +key+ = +value+ in

@@ -8,9 +8,12 @@ development:
 test:
   adapter: test
 
+# Solid Cable polls solid_cable_messages only while a browser is subscribed
+# (config/initializers/solid_cable_idle.rb stops the listener when the last
+# one leaves), and at most once a second, so Railway and Neon can sleep.
 production:
   adapter: solid_cable
-  polling_interval: 0.1.seconds
+  polling_interval: 1.second
   message_retention: 1.day
   writer_batch_size: 4
   writer_batch_delay: 0.001.seconds
