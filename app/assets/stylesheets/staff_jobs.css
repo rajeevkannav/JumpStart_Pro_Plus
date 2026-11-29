@@ -1,0 +1,107 @@
+/* App shell for the Mission Control Jobs pages at /staff/jobs (staff only).
+   Mission Control renders with its own stylesheet, so the shell is plain CSS
+   using the app's colour tokens. Light mode only. */
+:root {
+  color-scheme: light;
+  --staff-jobs-ink: #051c2c;
+  --staff-jobs-action: #2251ff;
+  --staff-jobs-mist: #f5f7f9;
+  --staff-jobs-rule: #d9dee3;
+  --staff-jobs-muted: #4b5a66;
+}
+
+body.staff-jobs {
+  background: #ffffff;
+  color: var(--staff-jobs-ink);
+  font-family: "Helvetica Neue", Arial, system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+body.staff-jobs .table-container,
+body.staff-jobs table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.staff-jobs-topbar {
+  background: var(--staff-jobs-ink);
+  color: #ffffff;
+}
+
+.staff-jobs-topbar-inner {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.staff-jobs-brand {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.25rem;
+  color: #ffffff !important;
+  text-decoration: none;
+}
+
+.staff-jobs-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.staff-jobs-nav a,
+.staff-jobs-signout {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: #ffffff !important;
+  font-weight: 500;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.staff-jobs-signout { text-decoration: underline; }
+
+.staff-jobs-nav a:hover { text-decoration: underline; }
+
+.staff-jobs-nav a:focus-visible,
+.staff-jobs-signout:focus-visible,
+.staff-jobs-brand:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.staff-jobs-email {
+  color: var(--staff-jobs-mist);
+  word-break: break-all;
+}
+
+.staff-jobs-eyebrow {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--staff-jobs-muted);
+  margin-bottom: 0.5rem;
+}
+
+.staff-jobs-footer {
+  border-top: 1px solid var(--staff-jobs-rule);
+  color: var(--staff-jobs-muted);
+  padding: 1.5rem 1rem;
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+@media (forced-colors: active) {
+  .staff-jobs-topbar { border-bottom: 1px solid CanvasText; }
+}

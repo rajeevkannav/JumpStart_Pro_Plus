@@ -71,6 +71,9 @@ Rails.application.routes.draw do
     end
     get "audit", to: "audit_events#index", as: :audit_events
   end
+  # Mission Control Jobs (Solid Queue dashboard). Its controllers inherit from
+  # Staff::JobsBaseController, so everyone but staff gets a 404.
+  mount MissionControl::Jobs::Engine, at: "/staff/jobs", as: :staff_jobs
   # Stop impersonating (only inside an impersonated session; otherwise 404).
   resource :impersonation, only: :destroy
   # Published announcements for signed-in users; visiting marks them read.

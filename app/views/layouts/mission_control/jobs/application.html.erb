@@ -1,0 +1,51 @@
+<%# Overrides Mission Control Jobs' layout (mounted at /staff/jobs, staff only)
+    to add the app's top bar, a <main> landmark and lang. Mission Control's
+    own pages keep its stylesheet; the top bar is styled by staff_jobs.css.
+    Engine pages need main_app. for the host app's routes, and server_id: nil
+    keeps Mission Control's default ?server_id= off links back into the app. %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Jobs - <%= page_title %> | JumpStart Pro Plus</title>
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="turbo-cache-control" content="no-cache">
+  <meta name="turbo-prefetch" content="false">
+
+  <%= stylesheet_link_tag "mission_control/jobs/bulma.min" %>
+  <%= stylesheet_link_tag "mission_control/jobs/application", "mission_control/jobs/forms", "mission_control/jobs/jobs", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "staff_jobs", "data-turbo-track": "reload" %>
+  <%= javascript_importmap_tags "application", importmap: MissionControl::Jobs.importmap %>
+</head>
+<body class="staff-jobs">
+<header class="staff-jobs-topbar">
+  <div class="staff-jobs-topbar-inner">
+    <%= link_to "JumpStart Pro Plus", main_app.root_path(server_id: nil), class: "staff-jobs-brand" %>
+    <nav aria-label="Staff" class="staff-jobs-nav">
+      <%= link_to "Staff dashboard", main_app.staff_dashboard_path(server_id: nil) %>
+      <%= link_to "Audit log", main_app.staff_audit_events_path(server_id: nil) %>
+      <% if Current.user %>
+        <span class="staff-jobs-email"><%= Current.user.email_address %></span>
+      <% end %>
+      <%= button_to "Sign out", main_app.session_path(server_id: nil), method: :delete, class: "staff-jobs-signout", form: { data: { turbo: false } } %>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="section">
+  <div class="container">
+    <p class="staff-jobs-eyebrow">Staff</p>
+    <%= render "layouts/mission_control/jobs/application_selection" %>
+    <%= render "layouts/mission_control/jobs/flash" %>
+    <%= render "layouts/mission_control/jobs/navigation" %>
+    <%= yield %>
+  </div>
+</main>
+
+<footer class="staff-jobs-footer">
+  <p>Retries and discards made here are recorded in the staff audit log.</p>
+</footer>
+</body>
+</html>
