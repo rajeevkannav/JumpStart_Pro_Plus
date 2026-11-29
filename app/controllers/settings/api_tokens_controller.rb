@@ -8,7 +8,7 @@ module Settings
   class ApiTokensController < ApplicationController
     require_sudo except: :index
     rate_limit to: 10, within: 3.minutes, only: %i[ create destroy ], with: -> {
-      redirect_to settings_api_tokens_path, alert: "Try again later."
+      redirect_to settings_api_tokens_path, alert: t("flashes.rate_limited")
     }
 
     def index
@@ -27,7 +27,7 @@ module Settings
 
       if @plain_token
         response.headers["Cache-Control"] = "no-store"
-        flash.now[:notice] = "API token created."
+        flash.now[:notice] = t("flashes.settings.api_tokens.created")
         render :created
       else
         render :new, status: :unprocessable_entity
@@ -37,7 +37,7 @@ module Settings
     def destroy
       api_token = Current.user.api_tokens.find(params[:id])
       api_token.revoke!
-      redirect_to settings_api_tokens_path, notice: "\"#{api_token.name}\" is revoked."
+      redirect_to settings_api_tokens_path, notice: t("flashes.settings.api_tokens.revoked", name: api_token.name)
     end
 
     private

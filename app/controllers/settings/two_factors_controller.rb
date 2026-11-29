@@ -11,7 +11,7 @@ module Settings
 
     require_sudo except: :show
     rate_limit to: 10, within: 3.minutes, only: %i[ create destroy ], with: -> {
-      redirect_to settings_two_factor_path, alert: "Try again later."
+      redirect_to settings_two_factor_path, alert: t("flashes.rate_limited")
     }
 
     before_action :redirect_if_enabled, only: %i[ new create ]
@@ -31,11 +31,11 @@ module Settings
       if (@recovery_codes = Current.user.enable_two_factor!(secret, params[:code]))
         session.delete(PENDING_SECRET)
         response.headers["Cache-Control"] = "no-store"
-        flash.now[:notice] = "Two-factor authentication is on."
+        flash.now[:notice] = t("flashes.settings.two_factors.enabled")
         render :recovery_codes
       else
         load_setup
-        flash.now[:alert] = "That code didn't match. Check your authenticator app and try again."
+        flash.now[:alert] = t("flashes.settings.two_factors.setup_mismatch")
         render :new, status: :unprocessable_entity
       end
     end
@@ -47,9 +47,9 @@ module Settings
 
       if Current.user.verify_two_factor(params[:code])
         Current.user.disable_two_factor!
-        redirect_to settings_two_factor_path, notice: "Two-factor authentication is off."
+        redirect_to settings_two_factor_path, notice: t("flashes.settings.two_factors.disabled")
       else
-        flash.now[:alert] = "That code didn't match. Enter a code from your authenticator app or a recovery code."
+        flash.now[:alert] = t("flashes.settings.two_factors.disable_mismatch")
         render :show, status: :unprocessable_entity
       end
     end

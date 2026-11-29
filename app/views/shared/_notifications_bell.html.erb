@@ -14,17 +14,17 @@
 <details id="notifications-bell" class="notifications-bell relative w-full sm:w-auto min-w-0 order-last sm:order-none">
   <summary class="list-none cursor-pointer inline-flex items-center gap-2 min-h-[44px] min-w-[44px] px-3 text-white font-medium text-xs sm:text-sm hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2">
     <svg aria-hidden="true" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-    <span class="sr-only">Notifications</span>
+    <span class="sr-only"><%= t(".label") %></span>
     <%= render "notifications/badge", unread_count: unread_count %>
   </summary>
 
   <div class="mt-2 w-full sm:absolute sm:right-0 sm:z-20 sm:w-80 bg-paper text-ink border border-rule border-t-4 border-t-accent">
-    <p id="notifications-bell-heading" class="px-4 pt-3 pb-1 text-xs uppercase tracking-widest text-muted font-medium">Notifications</p>
+    <p id="notifications-bell-heading" class="px-4 pt-3 pb-1 text-xs uppercase tracking-widest text-muted font-medium"><%= t(".heading") %></p>
     <ul id="notifications-bell-list" role="list" aria-labelledby="notifications-bell-heading" class="max-h-96 overflow-y-auto">
       <%= render partial: "notifications/bell_item", collection: latest, as: :notification %>
     </ul>
     <% if latest.empty? %>
-      <p id="notifications-bell-empty" class="px-4 py-3 text-sm text-muted border-b border-rule">You have no notifications.</p>
+      <p id="notifications-bell-empty" class="px-4 py-3 text-sm text-muted border-b border-rule"><%= t(".empty") %></p>
     <% end %>
     <%= render "notifications/bell_actions", unread_count: unread_count %>
   </div>

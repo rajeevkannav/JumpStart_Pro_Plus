@@ -7,7 +7,7 @@ module Settings
 
     require_sudo
     rate_limit to: 5, within: 15.minutes, only: :create, with: -> {
-      redirect_to settings_new_account_deletion_path, alert: "Try again later."
+      redirect_to settings_new_account_deletion_path, alert: t("flashes.rate_limited")
     }
 
     def new
@@ -19,9 +19,9 @@ module Settings
         Current.session = nil
         cookies.delete(:session_id)
         reset_session
-        redirect_to new_session_path, notice: "Your account has been deleted."
+        redirect_to new_session_path, notice: t("flashes.settings.account_deletions.deleted")
       else
-        flash.now[:alert] = "Type DELETE to confirm."
+        flash.now[:alert] = t("flashes.settings.account_deletions.confirm", word: CONFIRMATION)
         render :new, status: :unprocessable_entity
       end
     end

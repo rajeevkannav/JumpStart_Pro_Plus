@@ -1,31 +1,31 @@
-<% content_for :title, "Active sessions" %>
+<% content_for :title, t(".title") %>
 <div class="w-full min-w-0">
   <div class="mb-8">
-    <p class="text-xs uppercase tracking-widest text-muted font-medium mb-1">Account Security</p>
-    <h1 class="font-serif text-3xl text-ink font-normal">Active sessions</h1>
-    <p class="mt-3 text-muted">These are the devices signed in to your account. Signing out a session requires confirming your password.</p>
+    <p class="text-xs uppercase tracking-widest text-muted font-medium mb-1"><%= t(".eyebrow") %></p>
+    <h1 class="font-serif text-3xl text-ink font-normal"><%= t(".heading") %></h1>
+    <p class="mt-3 text-muted"><%= t(".intro") %></p>
   </div>
 
   <ul role="list" class="border-t border-rule">
     <% @sessions.each do |session| %>
       <% current = session == Current.session %>
       <% device = short_user_agent(session.user_agent) %>
-      <% ip = session.ip_address.presence || "Unknown IP" %>
+      <% ip = session.ip_address.presence || t(".unknown_ip") %>
       <li id="<%= dom_id(session) %>" class="border-b border-rule py-4 flex flex-wrap items-center justify-between gap-4">
         <div class="min-w-0">
           <p class="font-medium text-ink break-words">
             <%= device %>
             <% if current %>
-              <span class="ml-2 text-xs uppercase tracking-widest text-success font-medium">This device</span>
+              <span class="ml-2 text-xs uppercase tracking-widest text-success font-medium"><%= t(".this_device") %></span>
             <% end %>
           </p>
           <p class="text-sm text-muted break-words">
-            <%= ip %> &middot; Signed in <time datetime="<%= session.created_at.iso8601 %>"><%= l(session.created_at, format: :long) %></time>
+            <%= t(".signed_in_html", ip: ip, time: tag.time(l(session.created_at, format: :long), datetime: session.created_at.iso8601)) %>
           </p>
         </div>
         <% unless current %>
-          <%= button_to "Sign out", settings_session_path(session), method: :delete,
-                aria: { label: "Sign out #{device} session from #{ip}" },
+          <%= button_to t(".sign_out"), settings_session_path(session), method: :delete,
+                aria: { label: t(".sign_out_label", device: device, ip: ip) },
                 class: "min-h-[44px] px-4 py-2 bg-paper text-danger border border-danger rounded-none cursor-pointer font-medium text-sm hover:bg-mist focus-visible:outline-2 focus-visible:outline-action" %>
         <% end %>
       </li>
@@ -34,41 +34,41 @@
 
   <% if @sessions.size > 1 %>
     <div class="mt-8">
-      <%= button_to "Sign out of all other sessions", others_settings_sessions_path, method: :delete,
+      <%= button_to t(".sign_out_others"), others_settings_sessions_path, method: :delete,
             class: "min-h-[44px] px-4 py-2 bg-danger text-white border-0 rounded-none cursor-pointer font-medium text-base hover:opacity-90 focus-visible:outline-2 focus-visible:outline-action" %>
     </div>
   <% end %>
 
   <section class="mt-12 pt-8 border-t border-rule" aria-labelledby="two-factor-heading">
-    <h2 id="two-factor-heading" class="font-serif text-2xl text-ink font-normal">Sign-in security</h2>
-    <p class="mt-2 text-muted">Require a code from an authenticator app as well as your password.</p>
+    <h2 id="two-factor-heading" class="font-serif text-2xl text-ink font-normal"><%= t(".security_heading") %></h2>
+    <p class="mt-2 text-muted"><%= t(".security_intro") %></p>
     <p class="mt-4 flex flex-wrap items-center gap-3">
-      <%= link_to "Two-factor authentication", settings_two_factor_path, class: "text-action font-medium underline hover:no-underline" %>
+      <%= link_to t(".two_factor"), settings_two_factor_path, class: "text-action font-medium underline hover:no-underline" %>
       <% if Current.user.two_factor_enabled? %>
-        <span class="text-xs uppercase tracking-widest text-success font-medium">On</span>
+        <span class="text-xs uppercase tracking-widest text-success font-medium"><%= t(".on") %></span>
       <% else %>
-        <span class="text-xs uppercase tracking-widest text-muted font-medium">Off</span>
+        <span class="text-xs uppercase tracking-widest text-muted font-medium"><%= t(".off") %></span>
       <% end %>
     </p>
     <p class="mt-4">
-      <%= link_to "Connected accounts", settings_connected_accounts_path, class: "text-action font-medium underline hover:no-underline" %>
-      <span class="text-muted">&mdash; sign in with GitHub or Google</span>
+      <%= link_to t(".connected_accounts"), settings_connected_accounts_path, class: "text-action font-medium underline hover:no-underline" %>
+      <span class="text-muted"><%= t(".connected_accounts_hint") %></span>
     </p>
     <p class="mt-4">
-      <%= link_to "API tokens", settings_api_tokens_path, class: "text-action font-medium underline hover:no-underline" %>
-      <span class="text-muted">&mdash; let scripts and integrations use the API as you</span>
+      <%= link_to t(".api_tokens"), settings_api_tokens_path, class: "text-action font-medium underline hover:no-underline" %>
+      <span class="text-muted"><%= t(".api_tokens_hint") %></span>
     </p>
   </section>
 
   <section class="mt-12 pt-8 border-t border-rule" aria-labelledby="notification-settings-heading">
-    <h2 id="notification-settings-heading" class="font-serif text-2xl text-ink font-normal">Notifications</h2>
-    <p class="mt-2 text-muted">Choose which notifications are also sent to you by email.</p>
-    <%= link_to "Email notifications", settings_notifications_path, class: "inline-block mt-4 text-action font-medium underline hover:no-underline" %>
+    <h2 id="notification-settings-heading" class="font-serif text-2xl text-ink font-normal"><%= t(".notifications_heading") %></h2>
+    <p class="mt-2 text-muted"><%= t(".notifications_intro") %></p>
+    <%= link_to t(".email_notifications"), settings_notifications_path, class: "inline-block mt-4 text-action font-medium underline hover:no-underline" %>
   </section>
 
   <section class="mt-12 pt-8 border-t border-rule" aria-labelledby="delete-account-heading">
-    <h2 id="delete-account-heading" class="font-serif text-2xl text-ink font-normal">Delete account</h2>
-    <p class="mt-2 text-muted">Permanently close your account and sign out everywhere.</p>
-    <%= link_to "Delete my account", settings_new_account_deletion_path, class: "inline-block mt-4 text-danger font-medium underline hover:no-underline" %>
+    <h2 id="delete-account-heading" class="font-serif text-2xl text-ink font-normal"><%= t(".delete_heading") %></h2>
+    <p class="mt-2 text-muted"><%= t(".delete_intro") %></p>
+    <%= link_to t(".delete_link"), settings_new_account_deletion_path, class: "inline-block mt-4 text-danger font-medium underline hover:no-underline" %>
   </section>
 </div>

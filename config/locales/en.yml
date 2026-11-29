@@ -1,31 +1,374 @@
-# Files in the config/locales directory are used for internationalization and
-# are automatically loaded by Rails. If you want to use locales other than
-# English, add the necessary files in this directory.
+# English strings for the app shell, authentication and settings screens.
 #
-# To use the locales, use `I18n.t`:
+# Views use lazy lookups (`t(".title")` in app/views/sessions/new.html.erb
+# reads `en.sessions.new.title`); controllers use explicit keys under
+# `flashes`. Keys ending in `_html` may contain markup; their interpolated
+# values are escaped unless they are already HTML-safe (e.g. a `link_to`).
 #
-#     I18n.t "hello"
-#
-# In views, this is aliased to just `t`:
-#
-#     <%= t("hello") %>
-#
-# To use a different locale, set it with `I18n.locale`:
-#
-#     I18n.locale = :es
-#
-# This would use the information in config/locales/es.yml.
-#
-# To learn more about the API, please read the Rails Internationalization guide
-# at https://guides.rubyonrails.org/i18n.html.
-#
-# Be aware that YAML interprets the following case-insensitive strings as
-# booleans: `true`, `false`, `on`, `off`, `yes`, `no`. Therefore, these strings
-# must be quoted to be interpreted as strings. For example:
-#
-#     en:
-#       "yes": yup
-#       enabled: "ON"
+# Missing keys raise in development and test
+# (config.i18n.raise_on_missing_translations), so a typo fails the suite.
 
 en:
-  hello: "Hello world"
+  app_name: "JumpStart Pro Plus"
+
+  layouts:
+    application:
+      main_nav: "Main"
+      footer_nav: "Footer"
+      whats_new: "What's New"
+      unread_announcements: "(unread announcements)"
+      sessions: "Sessions"
+      staff: "Staff"
+      sign_out: "Sign out"
+      sign_in: "Sign in"
+      sign_up: "Sign up"
+      confirm_email: "Please confirm your email address."
+      resend_confirmation: "Resend confirmation email"
+      copyright: "© %{year} %{app_name}. All rights reserved."
+      api_docs: "API docs"
+
+  shared:
+    account_switcher:
+      current_account: "Current account:"
+      heading: "Switch account"
+      current: "Current"
+      switch: "(switch)"
+      personal: "Personal"
+      team: "Team"
+      new_team_account: "New team account"
+      account: "Account"
+      billing: "Billing"
+      accounts: "Accounts"
+    error_summary:
+      heading:
+        one: "%{count} error prevented saving:"
+        other: "%{count} errors prevented saving:"
+    impersonation_banner:
+      region: "Impersonation"
+      signed_in_as_html: "You are signed in as <strong>%{user}</strong> (staff: %{staff})"
+      stop: "Stop"
+      stop_label: "Stop impersonating %{email}"
+      ends_at_html: "Sensitive settings are unavailable. Ends automatically at %{time}."
+    notifications_bell:
+      label: "Notifications"
+      heading: "Notifications"
+      empty: "You have no notifications."
+    oauth_buttons:
+      button: "%{label} %{provider}"
+
+  sessions:
+    new:
+      title: "Sign in"
+      description: "Sign in to JumpStart Pro Plus to manage your account and your team's workspace."
+      eyebrow: "Account Access"
+      heading: "Sign in"
+      email_label: "Email address"
+      email_placeholder: "name@company.com"
+      password_label: "Password"
+      password_placeholder: "Enter your password"
+      forgot_password: "Forgot password?"
+      submit: "Sign in"
+      continue_with: "Continue with"
+      or: "Or"
+      no_account: "Don't have an account?"
+      sign_up: "Sign up"
+    two_factors:
+      new:
+        title: "Authentication code"
+        eyebrow: "Account Access"
+        heading: "Enter your authentication code"
+        intro: "Open your authenticator app and enter the 6-digit code for %{app_name}. Lost your device? Enter one of your recovery codes instead."
+        code_label: "Authentication or recovery code"
+        code_hint: "For example 123456, or a recovery code like abcde-12345."
+        submit: "Verify and sign in"
+        not_you: "Not you?"
+        different_account: "Sign in with a different account"
+
+  sudos:
+    new:
+      title: "Confirm it's you"
+      eyebrow: "Account Security"
+      password_heading: "Confirm your password"
+      password_intro: "This is a sensitive action. Re-enter your password to continue; you won't be asked again for 15 minutes."
+      oauth_heading: "Confirm it's you"
+      oauth_intro: "This is a sensitive action. Sign in again with a connected account to continue; you won't be asked again for 15 minutes."
+      password_label: "Password"
+      submit: "Confirm password"
+      confirm_with: "Confirm with"
+      or: "Or"
+      set_password_html: "Set a password with %{link} to continue."
+      forgot_password: "Forgot password?"
+
+  registrations:
+    new:
+      title: "Sign up"
+      description: "Create a JumpStart Pro Plus account and start working with your team."
+      eyebrow: "Get Started"
+      heading: "Create your account"
+      errors_heading:
+        one: "%{count} error prevented account creation:"
+        other: "%{count} errors prevented account creation:"
+      email_label: "Email address"
+      email_placeholder: "name@company.com"
+      password_label: "Password"
+      password_placeholder: "At least 12 characters"
+      confirmation_label: "Confirm password"
+      confirmation_placeholder: "Repeat password"
+      submit: "Create account"
+      continue_with: "Continue with"
+      or: "Or"
+      have_account: "Already have an account?"
+      sign_in: "Sign in"
+
+  passwords:
+    new:
+      title: "Forgot your password?"
+      description: "Reset your JumpStart Pro Plus password: we'll email you a link to choose a new one."
+      eyebrow: "Password Recovery"
+      heading: "Forgot your password?"
+      intro: "Enter your email address and we'll send you instructions to reset your password."
+      email_label: "Email address"
+      email_placeholder: "name@company.com"
+      submit: "Email reset instructions"
+      remember: "Remember your password?"
+      sign_in: "Sign in"
+    edit:
+      title: "Update your password"
+      eyebrow: "Password Security"
+      heading: "Update your password"
+      errors_heading:
+        one: "%{count} error prevented password update:"
+        other: "%{count} errors prevented password update:"
+      password_label: "New password"
+      password_placeholder: "Enter new password"
+      confirmation_label: "Confirm new password"
+      confirmation_placeholder: "Repeat new password"
+      submit: "Save new password"
+
+  invitation_acceptances:
+    invalid:
+      title: "Invitation unavailable"
+      eyebrow: "Invitation"
+      heading: "This invitation can't be used"
+      body: "The link is invalid, has expired, was revoked, or has already been accepted. Ask the account owner or an admin to send you a new invitation."
+      home: "Go to the home page"
+    show:
+      title: "Join %{account}"
+      eyebrow: "Invitation"
+      heading: "Join %{account}"
+      body: "You've been invited to join this account on %{app_name}. Sign in, or create an account with the email address the invitation was sent to, and we'll bring you straight back to accept it."
+      sign_in: "Sign in"
+      sign_up: "Sign up"
+    wrong_user:
+      title: "Invitation for someone else"
+      eyebrow: "Invitation"
+      heading: "This invitation is for someone else"
+      body: "It was sent to a different email address than the one you're signed in with. Sign out and sign in (or sign up) with the invited address to accept it."
+      sign_out: "Sign out"
+      home: "Go to the home page"
+
+  settings:
+    account_deletions:
+      new:
+        title: "Delete your account"
+        eyebrow: "Account Security"
+        heading: "Delete your account"
+        intro: "You will be signed out on every device and will no longer be able to sign in. Your email address will be freed so it can be used to sign up again."
+        confirmation_label: "Type %{word} to confirm"
+        confirmation_hint: "This cannot be undone from the app."
+        submit: "Delete my account"
+        cancel: "Cancel"
+    api_tokens:
+      index:
+        title: "API tokens"
+        eyebrow: "Account Security"
+        heading: "API tokens"
+        intro: "Personal tokens let scripts and integrations use the API as you. Creating or revoking one requires confirming it's you."
+        usage_html: "Send <code class=\"font-mono\">Authorization: Bearer &lt;token&gt;</code> to <code class=\"font-mono\">GET /api/v1/me</code>, <code class=\"font-mono\">/api/v1/accounts</code> or <code class=\"font-mono\">/api/v1/accounts/:id</code>. Limit: 60 requests a minute per token. Apps that sign in through the API get a token named after the device; it is listed here and you can revoke it."
+        api_reference: "Read the API reference"
+        new_token: "New API token"
+        status:
+          active: "Active"
+          expired: "Expired"
+          revoked: "Revoked"
+        created_html: "Created %{time}"
+        last_used_html: "Last used %{time}"
+        never_used: "Never used"
+        revoked_html: "Revoked %{time}"
+        expired_html: "Expired %{time}"
+        expires_html: "Expires %{time}"
+        never_expires: "Never expires"
+        revoke: "Revoke"
+        revoke_label: "Revoke %{name}"
+        revoke_confirm: "Revoke \"%{name}\"? Anything using it will stop working."
+        empty: "You don't have any API tokens yet."
+        back: "Back to settings"
+      new:
+        title: "New API token"
+        eyebrow: "Account Security"
+        heading: "New API token"
+        intro: "The token will be shown once, right after you create it."
+        name_label: "Name"
+        name_hint: "What it's for, e.g. \"Reporting script\"."
+        expiration_label: "Expiration"
+        expiry:
+          "30": "30 days"
+          "90": "90 days"
+          "365": "1 year"
+          never: "Never"
+        submit: "Create token"
+        cancel: "Cancel"
+      created:
+        title: "Copy your API token"
+        eyebrow: "Account Security"
+        heading: "Copy your API token"
+        intro_html: "&ldquo;%{name}&rdquo; is ready. Send it as <code class=\"font-mono\">Authorization: Bearer &lt;token&gt;</code>."
+        warning: "Copy it now and keep it somewhere safe. This is the only time it will be shown."
+        token_label: "Your new token"
+        copy: "Copy token"
+        saved: "I've saved my token"
+    connected_accounts:
+      index:
+        title: "Connected accounts"
+        eyebrow: "Account Security"
+        heading: "Connected accounts"
+        intro: "Sign in with GitHub or Google instead of a password. Disconnecting requires confirming it's you."
+        no_email: "No email shared"
+        connected_html: "%{email} &middot; Connected %{time}"
+        disconnect: "Disconnect"
+        disconnect_label: "Disconnect %{provider}"
+        empty: "You haven't connected any accounts yet."
+        no_password_html: "You don't have a password. Keep at least one account connected, or set a password with %{link}"
+        forgot_password: "Forgot password?"
+        connect_heading: "Connect another account"
+        connect: "Connect"
+        back: "Back to settings"
+    notifications:
+      show:
+        title: "Email notifications"
+        eyebrow: "Settings"
+        heading: "Email notifications"
+        intro_html: "Every notification appears in your %{inbox}. Choose which ones are also emailed to %{email}."
+        inbox: "notifications inbox"
+        unconfirmed: "Confirm your email address to start receiving notification emails."
+        legend: "Email me about"
+        submit: "Save email settings"
+        back: "Back to settings"
+    sessions:
+      index:
+        title: "Active sessions"
+        eyebrow: "Account Security"
+        heading: "Active sessions"
+        intro: "These are the devices signed in to your account. Signing out a session requires confirming your password."
+        unknown_ip: "Unknown IP"
+        this_device: "This device"
+        signed_in_html: "%{ip} &middot; Signed in %{time}"
+        sign_out: "Sign out"
+        sign_out_label: "Sign out %{device} session from %{ip}"
+        sign_out_others: "Sign out of all other sessions"
+        security_heading: "Sign-in security"
+        security_intro: "Require a code from an authenticator app as well as your password."
+        two_factor: "Two-factor authentication"
+        "on": "On"
+        "off": "Off"
+        connected_accounts: "Connected accounts"
+        connected_accounts_hint: "— sign in with GitHub or Google"
+        api_tokens: "API tokens"
+        api_tokens_hint: "— let scripts and integrations use the API as you"
+        notifications_heading: "Notifications"
+        notifications_intro: "Choose which notifications are also sent to you by email."
+        email_notifications: "Email notifications"
+        delete_heading: "Delete account"
+        delete_intro: "Permanently close your account and sign out everywhere."
+        delete_link: "Delete my account"
+    two_factors:
+      show:
+        title: "Two-factor authentication"
+        eyebrow: "Account Security"
+        heading: "Two-factor authentication"
+        intro: "Protect your account with a 6-digit code from an authenticator app, as well as your password."
+        status: "Status:"
+        "on": "On"
+        "off": "Off"
+        since_html: "since %{time}"
+        disable_heading: "Turn off two-factor authentication"
+        disable_intro: "Enter a code from your authenticator app, or one of your recovery codes, to confirm."
+        code_label: "Authentication or recovery code"
+        disable_submit: "Turn off two-factor authentication"
+        back: "Back to settings"
+        set_up: "Set up two-factor authentication"
+      new:
+        title: "Set up two-factor authentication"
+        eyebrow: "Account Security"
+        heading: "Set up two-factor authentication"
+        scan_heading: "1. Scan this QR code"
+        scan_intro: "Use an authenticator app such as 1Password, Google Authenticator or Authy."
+        qr_label: "QR code for your authenticator app"
+        manual_key: "Can't scan it? Enter this key manually:"
+        code_heading: "2. Enter the 6-digit code"
+        code_label: "Authentication code"
+        code_hint: "The code your app shows for %{app_name}."
+        submit: "Turn on two-factor authentication"
+        cancel: "Cancel"
+      recovery_codes:
+        title: "Recovery codes"
+        eyebrow: "Account Security"
+        heading: "Save your recovery codes"
+        intro: "If you lose access to your authenticator app, each of these codes can be used once instead of a 6-digit code."
+        warning: "Store them somewhere safe now. This is the only time they will be shown."
+        list_label: "Recovery codes"
+        saved: "I've saved my recovery codes"
+
+  # Flash messages and JSON errors set by controllers (explicit keys).
+  flashes:
+    rate_limited: "Try again later."
+    sessions:
+      invalid_credentials: "Try another email address or password."
+      invalid_credentials_json: "Invalid credentials."
+      two_factor_required: "Two-factor code required."
+      impersonation_stopped: "You stopped impersonating %{email}."
+    session_two_factors:
+      code_mismatch: "That code didn't match. Enter a code from your authenticator app or an unused recovery code."
+      timed_out: "Your sign-in timed out. Please sign in again."
+      too_many_attempts: "Too many attempts. Wait a few minutes and try again."
+    sudos:
+      confirmed: "Password confirmed."
+      incorrect: "That password is incorrect."
+    registrations:
+      welcome: "Welcome! You have signed up successfully. Please check your email to confirm your account."
+    passwords:
+      instructions_sent: "Password reset instructions sent (if user with that email address exists)."
+      reset: "Password has been reset."
+      mismatch: "Passwords did not match."
+      invalid_link: "Password reset link is invalid or has expired."
+    email_confirmations:
+      confirmed: "Your email has been confirmed."
+      invalid: "Invalid or expired confirmation link."
+      already_confirmed: "Email already confirmed."
+      sent: "Confirmation email sent."
+    invitation_acceptances:
+      accepted: "Welcome to %{account}. You're now working in this account."
+    impersonation:
+      expired_for: "Your impersonation of %{email} has expired."
+      expired: "Your impersonation has expired. Please sign in again."
+      unavailable: "That isn't available while you're impersonating a user."
+    settings:
+      account_deletions:
+        deleted: "Your account has been deleted."
+        confirm: "Type %{word} to confirm."
+      api_tokens:
+        created: "API token created."
+        revoked: "\"%{name}\" is revoked."
+      connected_accounts:
+        disconnected: "%{provider} is disconnected."
+        only_sign_in: "%{provider} is your only way to sign in. Set a password (use \"Forgot password?\" on the sign-in page) or connect another account first."
+      notifications:
+        saved: "Email notification settings saved."
+      sessions:
+        signed_out: "That session has been signed out."
+        others_signed_out: "All other sessions have been signed out."
+      two_factors:
+        enabled: "Two-factor authentication is on."
+        disabled: "Two-factor authentication is off."
+        setup_mismatch: "That code didn't match. Check your authenticator app and try again."
+        disable_mismatch: "That code didn't match. Enter a code from your authenticator app or a recovery code."

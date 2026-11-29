@@ -10,7 +10,7 @@
 class InvitationAcceptancesController < ApplicationController
   allow_unauthenticated_access only: :show
   rate_limit to: 30, within: 10.minutes, only: :show, by: -> { request.remote_ip }, with: -> {
-    redirect_to root_path, alert: "Try again later."
+    redirect_to root_path, alert: t("flashes.rate_limited")
   }
 
   def show
@@ -25,7 +25,7 @@ class InvitationAcceptancesController < ApplicationController
     elsif @invitation.accept!(Current.user)
       Current.session.update!(account: @invitation.account)
       Current.account = @invitation.account
-      redirect_to current_account_path, notice: "Welcome to #{@invitation.account.name}. You're now working in this account."
+      redirect_to current_account_path, notice: t("flashes.invitation_acceptances.accepted", account: @invitation.account.name)
     else
       render :invalid, status: :not_found
     end

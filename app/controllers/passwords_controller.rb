@@ -5,8 +5,8 @@ class PasswordsController < ApplicationController
 
   rate_limit to: 5, within: 15.minutes, only: :create, with: -> {
     respond_to do |format|
-      format.html { redirect_to new_password_path, alert: "Try again later." }
-      format.json { render json: { error: "Try again later." }, status: :too_many_requests }
+      format.html { redirect_to new_password_path, alert: t("flashes.rate_limited") }
+      format.json { render json: { error: t("flashes.rate_limited") }, status: :too_many_requests }
     end
   }
 
@@ -22,7 +22,7 @@ class PasswordsController < ApplicationController
       end
     end
 
-    redirect_to new_session_path, notice: "Password reset instructions sent (if user with that email address exists)."
+    redirect_to new_session_path, notice: t("flashes.passwords.instructions_sent")
   end
 
   def edit
@@ -31,9 +31,9 @@ class PasswordsController < ApplicationController
   def update
     if @user.update(params.permit(:password, :password_confirmation))
       @user.sessions.destroy_all
-      redirect_to new_session_path, notice: "Password has been reset."
+      redirect_to new_session_path, notice: t("flashes.passwords.reset")
     else
-      redirect_to edit_password_path(params[:token]), alert: "Passwords did not match."
+      redirect_to edit_password_path(params[:token]), alert: t("flashes.passwords.mismatch")
     end
   end
 
@@ -41,6 +41,6 @@ class PasswordsController < ApplicationController
     def set_user_by_token
       @user = User.active.find_by_password_reset_token!(params[:token])
     rescue ActiveSupport::MessageVerifier::InvalidSignature, ActiveRecord::RecordNotFound
-      redirect_to new_password_path, alert: "Password reset link is invalid or has expired."
+      redirect_to new_password_path, alert: t("flashes.passwords.invalid_link")
     end
 end
