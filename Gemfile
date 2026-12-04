@@ -49,7 +49,7 @@ gem "pay"
 gem "stripe"
 
 # Added by mogra
-gem "receipts", "~> 2.4"
+gem "receipts", "~> 3.0"
 
 # Added by mogra
 gem "noticed", "~> 2.9"
