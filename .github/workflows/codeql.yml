@@ -39,12 +39,12 @@ jobs:
           shopt -s globstar nullglob
           files=( ${{ matrix.glob }} )
           echo "present=$([ ${#files[@]} -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-      - uses: github/codeql-action/init@v3
+      - uses: github/codeql-action/init@v4
         if: steps.detect.outputs.present == 'true'
         with:
           languages: ${{ matrix.language }}
           build-mode: none
-      - uses: github/codeql-action/analyze@v3
+      - uses: github/codeql-action/analyze@v4
         if: steps.detect.outputs.present == 'true'
         with:
           category: "/language:${{ matrix.language }}"
