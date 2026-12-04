@@ -2,7 +2,7 @@
 agp = "8.7.3"
 kotlin = "2.1.0"
 hotwire = "1.2.0"
-appcompat = "1.7.0"
+appcompat = "1.8.0"
 material = "1.12.0"
 browser = "1.8.0"
 junit = "4.13.2"
